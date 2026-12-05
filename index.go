@@ -7,9 +7,8 @@ import (
 
 // index is the type that represent an index in meilisearch
 type index struct {
-	uid        string
-	primaryKey string
-	client     *client
+	uid    string
+	client *client
 }
 
 func newIndex(cli *client, uid string) IndexManager {
@@ -60,9 +59,6 @@ func (i *index) FetchInfo(ctx context.Context) (*IndexResult, error) {
 	if err := i.client.executeRequest(ctx, req); err != nil {
 		return nil, err
 	}
-	if resp.PrimaryKey != "" {
-		i.primaryKey = resp.PrimaryKey
-	}
 	resp.IndexManager = i
 	return resp, nil
 }
@@ -72,7 +68,6 @@ func (i *index) FetchPrimaryKey(ctx context.Context) (*string, error) {
 	if err != nil {
 		return nil, err
 	}
-	i.primaryKey = idx.PrimaryKey
 	return &idx.PrimaryKey, nil
 }
 
@@ -91,10 +86,6 @@ func (i *index) UpdateIndex(ctx context.Context, params *UpdateIndexRequestParam
 
 	if err := i.client.executeRequest(ctx, req); err != nil {
 		return nil, err
-	}
-
-	if params.PrimaryKey != "" {
-		i.primaryKey = params.PrimaryKey
 	}
 
 	if params.UID != "" {
@@ -118,7 +109,6 @@ func (i *index) Delete(ctx context.Context, uid string) (bool, error) {
 	if err := i.client.executeRequest(ctx, req); err != nil {
 		return false, err
 	}
-	i.primaryKey = ""
 	return true, nil
 }
 

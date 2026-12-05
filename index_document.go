@@ -296,11 +296,6 @@ func (i *index) addDocuments(ctx context.Context, documents interface{}, content
 	resp := new(TaskInfo)
 	endpoint := "/indexes/" + i.uid + "/documents"
 	if len(options) > 0 {
-		for key, val := range options {
-			if key == "primaryKey" {
-				i.primaryKey = val
-			}
-		}
 		endpoint += "?" + generateQueryForOptions(options)
 	}
 	req := &internalRequest{
@@ -322,11 +317,6 @@ func (i *index) addDocumentsFromReader(ctx context.Context, r io.Reader, content
 	resp := new(TaskInfo)
 	endpoint := "/indexes/" + i.uid + "/documents"
 	if len(options) > 0 {
-		for key, val := range options {
-			if key == "primaryKey" {
-				i.primaryKey = val
-			}
-		}
 		endpoint += "?" + generateQueryForOptions(options)
 	}
 	req := &internalRequest{
@@ -438,11 +428,6 @@ func (i *index) updateDocuments(ctx context.Context, documentsPtr interface{}, c
 	if options == nil {
 		endpoint = "/indexes/" + i.uid + "/documents"
 	} else {
-		for key, val := range options {
-			if key == "primaryKey" {
-				i.primaryKey = val
-			}
-		}
 		endpoint = "/indexes/" + i.uid + "/documents?" + generateQueryForOptions(options)
 	}
 	req := &internalRequest{
