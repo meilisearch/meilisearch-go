@@ -2,6 +2,7 @@ package meilisearch
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"encoding/json"
 	"errors"
@@ -736,4 +737,32 @@ func TestClient_Coverage_EdgeCases(t *testing.T) {
 		})
 		require.NoError(t, err)
 	})
+}
+
+func TestClient_ErrorBodyDecompressedByTransport(t *testing.T) {
+	// DeleteKey has no response body, so the SDK does not set Accept-Encoding and
+	// net/http asks for gzip itself, then decompresses the reply and drops the
+	// Content-Encoding header. The error body arrives as plain JSON.
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Content-Encoding", "gzip")
+		w.WriteHeader(http.StatusNotFound)
+		gz := gzip.NewWriter(w)
+		_, _ = gz.Write([]byte(`{"message":"API key not found.","code":"api_key_not_found","type":"invalid_request","link":"https://docs.meilisearch.com/errors#api_key_not_found"}`))
+		_ = gz.Close()
+	}))
+	defer srv.Close()
+
+	for _, enc := range []ContentEncoding{GzipEncoding, DeflateEncoding, BrotliEncoding} {
+		t.Run(enc.String(), func(t *testing.T) {
+			c := New(srv.URL, WithContentEncoding(enc, DefaultCompression))
+
+			_, err := c.DeleteKey(context.Background(), "missing")
+			var meiliErr *Error
+			require.ErrorAs(t, err, &meiliErr)
+			assert.Equal(t, APIError, meiliErr.ErrCode)
+			assert.Equal(t, APIErrCodeAPIKeyNotFound, meiliErr.APIError.Code)
+			assert.Equal(t, "API key not found.", meiliErr.APIError.Message)
+		})
+	}
 }
