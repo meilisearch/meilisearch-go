@@ -22,6 +22,7 @@ func (m *meilisearch) ChatCompletionStream(ctx context.Context, workspace string
 		contentType:         contentTypeJSON,
 		withRequest:         query,
 		acceptedStatusCodes: []int{http.StatusOK},
+		functionName:        "ChatCompletionStream",
 	}
 
 	internalError := &Error{
@@ -34,12 +35,17 @@ func (m *meilisearch) ChatCompletionStream(ctx context.Context, workspace string
 			Message: "empty meilisearch message",
 		},
 		StatusCodeExpected: req.acceptedStatusCodes,
-		encoder:            m.client.encoder,
 	}
 
 	resp, err := m.client.sendRequest(ctx, req, internalError)
 	if err != nil {
 		return nil, fmt.Errorf("failed to execute request: %w", err)
+	}
+
+	internalError.StatusCode = resp.StatusCode
+	if err := m.client.handleStreamingStatusCode(req, resp, internalError); err != nil {
+		_ = resp.Body.Close()
+		return nil, err
 	}
 
 	dec := NewDecoder(resp)
