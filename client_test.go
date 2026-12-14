@@ -505,6 +505,7 @@ func TestClient_Coverage_EdgeCases(t *testing.T) {
 			fn: func(req *http.Request) (*http.Response, error) {
 				return &http.Response{
 					StatusCode: http.StatusOK,
+					Header:     http.Header{"Content-Encoding": []string{"gzip"}},
 					Body:       io.NopCloser(bytes.NewReader([]byte(`{"message": "ok"}`))),
 				}, nil
 			},
