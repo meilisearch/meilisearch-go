@@ -43,3 +43,30 @@ func TestChatCompletionStream_APIError(t *testing.T) {
 		})
 	}
 }
+
+func TestChatCompletionStream_Success(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("data: {\"id\":\"chatcmpl-1\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"Hi\"}}]}\n\ndata: [DONE]\n\n"))
+	}))
+	defer srv.Close()
+
+	stream, err := New(srv.URL).ChatCompletionStream(context.Background(), "my-workspace", &ChatCompletionQuery{
+		Model:    "gpt-4o-mini",
+		Messages: []*ChatCompletionMessage{{Role: ChatRoleUser, Content: "Hello"}},
+	})
+	require.NoError(t, err)
+	require.NotNil(t, stream)
+	defer func() { _ = stream.Close() }()
+
+	var chunks []*ChatCompletionStreamChunk
+	for stream.Next() {
+		chunks = append(chunks, stream.Current())
+	}
+	require.NoError(t, stream.Err())
+	require.Len(t, chunks, 1)
+	require.Equal(t, "chatcmpl-1", chunks[0].ID)
+	require.Len(t, chunks[0].Choices, 1)
+	require.Equal(t, "Hi", *chunks[0].Choices[0].Delta.Content)
+}
