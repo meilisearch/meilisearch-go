@@ -2813,10 +2813,6 @@ func TestRenderTemplate(t *testing.T) {
 	c := setup(t, "")
 	t.Cleanup(cleanup(c))
 
-	exFeature, err := c.ExperimentalFeatures().SetRenderRoute(true).Update(context.Background())
-	require.NoError(t, err)
-	require.True(t, exFeature.RenderRoute)
-
 	indexUid := "movies"
 	setupMovieIndex(t, c, indexUid)
 
