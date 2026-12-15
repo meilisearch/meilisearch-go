@@ -6,8 +6,10 @@ import (
 	"compress/zlib"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/andybalholm/brotli"
@@ -95,6 +97,77 @@ func TestClient_IdentityResponseWithConfiguredEncoding(t *testing.T) {
 			}
 			if test.customJSON && customCalls != test.wantJSONCalls {
 				t.Errorf("custom JSON unmarshaller called %d times, want %d", customCalls, test.wantJSONCalls)
+			}
+		})
+	}
+}
+
+func TestClient_ResponseDecodeEncoderFailure(t *testing.T) {
+	tests := []struct {
+		name            string
+		endpoint        string
+		contentEncoding string
+		wantErr         bool
+	}{
+		{name: "identity bypasses failing decoder", endpoint: "/success-get"},
+		{
+			name:            "matching encoding calls failing decoder",
+			endpoint:        "/encoded-response-decode-failure",
+			contentEncoding: GzipEncoding.String(),
+			wantErr:         true,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			headers := make(http.Header)
+			headers.Set("Content-Type", "application/json")
+			if test.contentEncoding != "" {
+				headers.Set("Content-Encoding", test.contentEncoding)
+			}
+			requests := 0
+			transport := &mockRoundTripper{fn: func(request *http.Request) (*http.Response, error) {
+				requests++
+				if request.Method != http.MethodGet || request.URL.Path != test.endpoint {
+					t.Errorf("unexpected request: %s %s", request.Method, request.URL.Path)
+				}
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Header:     headers,
+					Body:       io.NopCloser(strings.NewReader(`{"message":"get successful"}`)),
+				}, nil
+			}}
+			c := newClient(&http.Client{Transport: transport}, "http://sdk.invalid", "testAPIKey", &clientConfig{
+				contentEncoding: GzipEncoding,
+				jsonMarshal:     json.Marshal,
+				jsonUnmarshal:   json.Unmarshal,
+				disableRetry:    true,
+			})
+			c.encoder = failingEncoder{}
+			response := &mockResponse{}
+			err := c.executeRequest(context.Background(), &internalRequest{
+				endpoint:            test.endpoint,
+				method:              http.MethodGet,
+				withResponse:        response,
+				acceptedStatusCodes: []int{http.StatusOK},
+			})
+			if requests != 1 {
+				t.Errorf("sent %d requests, want 1", requests)
+			}
+			if test.wantErr {
+				var apiError *Error
+				if !errors.As(err, &apiError) || apiError.ErrCode != ErrCodeResponseUnmarshalBody {
+					t.Fatalf("got %v, want response unmarshal error", err)
+				}
+				if !strings.Contains(err.Error(), "dummy decode failure") {
+					t.Fatalf("got %v, want the injected decoder failure", err)
+				}
+			} else {
+				if err != nil {
+					t.Fatalf("identity response invoked the failing decoder: %v", err)
+				}
+				if response.Message != "get successful" {
+					t.Errorf("decoded response = %+v", response)
+				}
 			}
 		})
 	}

@@ -62,6 +62,12 @@ func setupMockServer(t *testing.T) (*httptest.Server, *int) {
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write([]byte(`{"message":"get successful"}`))
 
+		case "/encoded-response-decode-failure":
+			// Declare compression so the injected failing decoder is exercised.
+			w.Header().Set("Content-Encoding", "gzip")
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte(`{"message":"get successful"}`))
+
 		case "/success-post":
 			b, _ := io.ReadAll(r.Body)
 			require.NotEmpty(t, b, "POST body should not be empty")
@@ -406,7 +412,7 @@ func TestClient_ExecuteRequest(t *testing.T) {
 				contentEncoding: GzipEncoding,
 			},
 			req: &internalRequest{
-				endpoint:            "/success-get",
+				endpoint:            "/encoded-response-decode-failure",
 				method:              http.MethodGet,
 				withResponse:        &mockResponse{},
 				acceptedStatusCodes: []int{http.StatusOK},
