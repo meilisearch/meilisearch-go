@@ -168,7 +168,6 @@ type ExperimentalFeaturesBase struct {
 	MultiModal              *bool `json:"multimodal,omitempty"`
 	DynamicSearchRules      *bool `json:"dynamicSearchRules,omitempty"`
 	GetTaskDocumentsRoute   *bool `json:"getTaskDocumentsRoute,omitempty"`
-	RenderRoute             *bool `json:"renderRoute,omitempty"`
 	ForeignKeys             *bool `json:"foreignKeys,omitempty"`
 }
 
@@ -183,7 +182,6 @@ type ExperimentalFeaturesResult struct {
 	MultiModal              bool                      `json:"multimodal"`
 	DynamicSearchRules      bool                      `json:"dynamicSearchRules"`
 	GetTaskDocumentsRoute   bool                      `json:"getTaskDocumentsRoute"`
-	RenderRoute             bool                      `json:"renderRoute"`
 	ForeignKeys             bool                      `json:"foreignKeys"`
 	Personalize             *SearchRequestPersonalize `json:"personalize,omitempty"`
 }
