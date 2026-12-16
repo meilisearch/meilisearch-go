@@ -27,7 +27,7 @@ func TestSearchRequestBuilder_HybridEmbedderDefault(t *testing.T) {
 	t.Parallel()
 
 	req := NewSearchRequestBuilder().
-		WithHybrid(&SearchRequestHybrid{SemanticRatio: 0.5}).
+		WithHybrid(&SearchRequestHybrid{SemanticRatio: FloatPtr(0.5)}).
 		Build()
 
 	require.NotNil(t, req.Hybrid)
@@ -47,7 +47,7 @@ func TestSearchRequestBuilder_NilSafeBuild(t *testing.T) {
 func TestSearchRequestBuilder_AllSetters(t *testing.T) {
 	t.Parallel()
 
-	hybrid := &SearchRequestHybrid{SemanticRatio: 0.3, Embedder: "custom"}
+	hybrid := &SearchRequestHybrid{SemanticRatio: FloatPtr(0.3), Embedder: "custom"}
 	federation := &SearchFederationOptions{Weight: 0.7, Remote: "remote-a"}
 	personalize := &SearchRequestPersonalize{UserContext: "Prefers mechanical keyboards"}
 	vec := []float32{0.1, 0.2, 0.3}
@@ -323,7 +323,7 @@ func TestSearchRequestBuilder_AllSetters(t *testing.T) {
 func TestSearchRequestBuilder_FullChainSetsAllFields(t *testing.T) {
 	t.Parallel()
 
-	hybrid := &SearchRequestHybrid{SemanticRatio: 0.5, Embedder: "default"}
+	hybrid := &SearchRequestHybrid{SemanticRatio: FloatPtr(0.5), Embedder: "default"}
 	federation := &SearchFederationOptions{Weight: 1.0}
 	personalize := &SearchRequestPersonalize{UserContext: "likes sci-fi"}
 	vec := []float32{0.5, 0.5}

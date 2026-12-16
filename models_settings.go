@@ -61,11 +61,11 @@ type LocalizedAttributes struct {
 
 // TypoTolerance is the type that represents the typo tolerance setting in meilisearch
 type TypoTolerance struct {
-	Enabled             bool                `json:"enabled"`
-	MinWordSizeForTypos MinWordSizeForTypos `json:"minWordSizeForTypos"`
-	DisableOnWords      []string            `json:"disableOnWords"`
-	DisableOnAttributes []string            `json:"disableOnAttributes"`
-	DisableOnNumbers    bool                `json:"disableOnNumbers"`
+	Enabled             *bool                `json:"enabled,omitempty"`
+	MinWordSizeForTypos *MinWordSizeForTypos `json:"minWordSizeForTypos,omitempty"`
+	DisableOnWords      []string             `json:"disableOnWords,omitempty"`
+	DisableOnAttributes []string             `json:"disableOnAttributes,omitempty"`
+	DisableOnNumbers    *bool                `json:"disableOnNumbers,omitempty"`
 }
 
 // MinWordSizeForTypos is the type that represents the minWordSizeForTypos setting in the typo tolerance setting in meilisearch
@@ -81,9 +81,9 @@ type Pagination struct {
 
 // Faceting is the type that represents the faceting setting in meilisearch
 type Faceting struct {
-	MaxValuesPerFacet int64 `json:"maxValuesPerFacet"`
+	MaxValuesPerFacet int64 `json:"maxValuesPerFacet,omitempty"`
 	// SortFacetValuesBy index_name: alpha|count|sampledCount
-	SortFacetValuesBy map[string]SortFacetType `json:"sortFacetValuesBy"`
+	SortFacetValuesBy map[string]SortFacetType `json:"sortFacetValuesBy,omitempty"`
 }
 
 type Chat struct {
@@ -107,7 +107,7 @@ type SearchParameters struct {
 //
 // Specs: https://www.meilisearch.com/docs/reference/api/settings#body-21
 type Embedder struct {
-	Source EmbedderSource `json:"source"` // The type of embedder: "openAi", "huggingFace", "userProvided", "rest", "ollama"
+	Source EmbedderSource `json:"source,omitempty"` // The type of embedder: "openAi", "huggingFace", "userProvided", "rest", "ollama"
 	// URL Meilisearch queries url to generate vector embeddings for queries and documents.
 	// url must point to a REST-compatible embedder. You may also use url to work with proxies, such as when targeting openAi from behind a proxy.
 	URL    string `json:"url,omitempty"`    // Optional for "openAi", "rest", "ollama"

@@ -45,15 +45,16 @@ func Test_UpdateWebhook(t *testing.T) {
 
 	wb, err := sv.AddWebhook(context.Background(), &meilisearch.AddWebhookRequest{
 		URL:     "http://example.com",
-		Headers: map[string]string{"FOO": "BAR"},
+		Headers: map[string]string{"FOO": "BAR", "BAZ": "QUX"},
 	})
 	require.NoError(t, err)
 
 	updatedWb, err := sv.UpdateWebhook(context.Background(), wb.UUID, &meilisearch.UpdateWebhookRequest{
 		URL:     "http://update.com",
-		Headers: map[string]string{"FOO": "UPDATED", "BAR": ""},
+		Headers: map[string]*string{"FOO": meilisearch.StringPtr("UPDATED"), "BAZ": nil},
 	})
 	require.NoError(t, err)
+	require.Equal(t, map[string]string{"FOO": "UPDATED"}, updatedWb.Headers)
 
 	got, err := sv.GetWebhook(context.Background(), wb.UUID)
 	require.NoError(t, err)

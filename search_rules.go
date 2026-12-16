@@ -27,6 +27,9 @@ func (m *meilisearch) UpdateSearchRule(ctx context.Context, uid string, params *
 }
 
 func (m *meilisearch) ListSearchRules(ctx context.Context, params *SearchRulesParams) (*SearchRulesResults, error) {
+	if params == nil {
+		params = &SearchRulesParams{}
+	}
 	resp := new(SearchRulesResults)
 
 	req := &internalRequest{
