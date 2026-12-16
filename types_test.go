@@ -540,13 +540,13 @@ func TestSearchRequest_ValidateEdgeCases(t *testing.T) {
 		sr := &SearchRequest{
 			Hybrid: &SearchRequestHybrid{
 				Embedder:      "custom-embedder",
-				SemanticRatio: 0.5,
+				SemanticRatio: FloatPtr(0.5),
 			},
 		}
 		sr.validate()
 		require.NotNil(t, sr.Hybrid)
 		require.Equal(t, "custom-embedder", sr.Hybrid.Embedder)
-		require.Equal(t, 0.5, sr.Hybrid.SemanticRatio)
+		require.Equal(t, 0.5, *sr.Hybrid.SemanticRatio)
 	})
 
 	t.Run("SearchRequest with no hybrid", func(t *testing.T) {
@@ -775,4 +775,38 @@ func TestRemote_MarshalJSON_OmitsEmptyStatus(t *testing.T) {
 	got, err := json.Marshal(Remote{URL: "http://ms-0:7700"})
 	require.NoError(t, err)
 	require.JSONEq(t, `{"url":"http://ms-0:7700","searchApiKey":"","writeApiKey":""}`, string(got))
+}
+
+func TestPartialUpdateRequests_MarshalJSON(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		in   interface{}
+		want string
+	}{
+		{"TypoTolerance empty", &TypoTolerance{}, `{}`},
+		{"TypoTolerance disabled", &TypoTolerance{Enabled: BoolPtr(false)}, `{"enabled":false}`},
+		{"TypoTolerance partial", &TypoTolerance{DisableOnWords: []string{"shrek"}}, `{"disableOnWords":["shrek"]}`},
+		{"TypoTolerance zero word sizes", &TypoTolerance{MinWordSizeForTypos: &MinWordSizeForTypos{}}, `{"minWordSizeForTypos":{"oneTypo":0,"twoTypos":0}}`},
+		{"TypoTolerance full", &TypoTolerance{Enabled: BoolPtr(true), MinWordSizeForTypos: &MinWordSizeForTypos{OneTypo: 5, TwoTypos: 9}, DisableOnWords: []string{"a"}, DisableOnAttributes: []string{"b"}, DisableOnNumbers: BoolPtr(false)},
+			`{"enabled":true,"minWordSizeForTypos":{"oneTypo":5,"twoTypos":9},"disableOnWords":["a"],"disableOnAttributes":["b"],"disableOnNumbers":false}`},
+		{"Faceting only maxValuesPerFacet", &Faceting{MaxValuesPerFacet: 2}, `{"maxValuesPerFacet":2}`},
+		{"Faceting only sortFacetValuesBy", &Faceting{SortFacetValuesBy: map[string]SortFacetType{"*": SortFacetTypeCount}}, `{"sortFacetValuesBy":{"*":"count"}}`},
+		{"ChatWorkspaceSettings one prompt", &ChatWorkspaceSettings{Prompts: &ChatWorkspaceSettingsPrompts{System: "sys"}}, `{"prompts":{"system":"sys"}}`},
+		{"Embedder without source", &Embedder{BinaryQuantized: true}, `{"binaryQuantized":true}`},
+		{"SearchRequestHybrid semanticRatio 0", &SearchRequestHybrid{SemanticRatio: FloatPtr(0), Embedder: "default"}, `{"semanticRatio":0,"embedder":"default"}`},
+		{"SearchRequestHybrid no semanticRatio", &SearchRequestHybrid{Embedder: "default"}, `{"embedder":"default"}`},
+		{"SearchRulesParams empty", &SearchRulesParams{}, `{}`},
+		{"UpdateWebhookRequest remove header", &UpdateWebhookRequest{Headers: map[string]*string{"a": StringPtr("1"), "b": nil}}, `{"headers":{"a":"1","b":null}}`},
+		{"KeyParsed without name", convertKeyToParsedKey(Key{Actions: []string{"search"}}), `{"actions":["search"],"expiresAt":null}`},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := json.Marshal(tt.in)
+			require.NoError(t, err)
+			require.JSONEq(t, tt.want, string(got))
+		})
+	}
 }

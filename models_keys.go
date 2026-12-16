@@ -23,8 +23,8 @@ type Key struct {
 
 // KeyParsed this structure is used to send the exact ISO-8601 time format managed by meilisearch
 type KeyParsed struct {
-	Name        string   `json:"name"`
-	Description string   `json:"description"`
+	Name        string   `json:"name,omitempty"`
+	Description string   `json:"description,omitempty"`
 	UID         string   `json:"uid,omitempty"`
 	Actions     []string `json:"actions,omitempty"`
 	Indexes     []string `json:"indexes,omitempty"`

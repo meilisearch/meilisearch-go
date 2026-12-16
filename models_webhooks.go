@@ -1,8 +1,9 @@
 package meilisearch
 
 type UpdateWebhookRequest struct {
-	URL     string            `json:"url,omitempty"`
-	Headers map[string]string `json:"headers,omitempty"`
+	URL string `json:"url,omitempty"`
+	// Headers to add or update. A nil value removes the header.
+	Headers map[string]*string `json:"headers,omitempty"`
 }
 
 type Webhook struct {
