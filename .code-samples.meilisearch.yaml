@@ -4,49 +4,48 @@
 # You can read more on https://github.com/meilisearch/documentation/tree/master/.vuepress/code-samples
 ---
 create_snapshot_1: |-
-  client.CreateSnapshot()
+  client.CreateSnapshot(context.Background())
 get_one_index_1: |-
-  client.GetIndex("movies")
+  client.GetIndex(context.Background(), "movies")
 list_all_indexes_1: |-
-  client.GetIndexes(&meilisearch.IndexesQuery{
+  client.ListIndexes(context.Background(), &meilisearch.IndexesQuery{
     Limit: 3,
   })
 create_an_index_1: |-
-  client.CreateIndex(&meilisearch.IndexConfig{
+  client.CreateIndex(context.Background(), &meilisearch.IndexConfig{
     Uid: "movies",
     PrimaryKey: "id",
   })
 update_an_index_1: |-
-  client.Index("movies").UpdateIndex(&meilisearch.UpdateIndexRequestParams{
+  client.Index("movies").UpdateIndex(context.Background(), &meilisearch.UpdateIndexRequestParams{
     PrimaryKey: "id",
   })
 delete_an_index_1: |-
-  client.DeleteIndex("movies")
-  // OR
-  client.Index("movies").Delete()
+  client.DeleteIndex(context.Background(), "movies")
 swap_indexes_1: |-
-  client.SwapIndexes([]SwapIndexesParams{
+  client.SwapIndexes(context.Background(), []*meilisearch.SwapIndexesParams{
     {Indexes: []string{"indexA", "indexB"}},
     {Indexes: []string{"indexX", "indexY"}},
   })
 get_one_document_1: |-
   var a interface{}
-  client.Index("movies").GetDocument("25684",&meilisearch.DocumentQuery{
+  client.Index("movies").GetDocument(context.Background(), "25684", &meilisearch.DocumentQuery{
     Fields: []string{"id", "title", "poster", "release_date"},
   }, &a)
 get_documents_1: |-
   var result meilisearch.DocumentsResult
 
-  client.Index("movies").GetDocuments(&meilisearch.DocumentsQuery{
+  client.Index("movies").GetDocuments(context.Background(), &meilisearch.DocumentsQuery{
     Limit: 2,
     Filter: "genres = action",
   }, &result)
 get_documents_post_1: |-
   var result meilisearch.DocumentsResult
 
-  client.Index("books").GetDocuments(&meilisearch.DocumentsQuery{
+  client.Index("books").GetDocuments(context.Background(), &meilisearch.DocumentsQuery{
     Fields: []string{"title", "genres", "rating", "language"},
     Filter: "(rating > 3 AND (genres = Adventure OR genres = Fiction)) AND language = English",
+    Limit: 3,
   }, &result)
 add_or_replace_documents_1: |-
   documents := []map[string]interface{}{
@@ -58,8 +57,7 @@ add_or_replace_documents_1: |-
       "release_date": "2019-03-23",
     },
   }
-  options := &meilisearch.DocumentOptions{SkipCreation: false}
-  client.Index("movies").AddDocuments(documents, options)
+  client.Index("movies").AddDocuments(context.Background(), documents, nil)
 add_or_update_documents_1: |-
   documents := []map[string]interface{}{
     {
@@ -68,26 +66,25 @@ add_or_update_documents_1: |-
       "genres": "comedy",
     },
   }
-  options := &meilisearch.DocumentOptions{SkipCreation: true}
-  client.Index("movies").UpdateDocuments(documents, options)
+  client.Index("movies").UpdateDocuments(context.Background(), documents, nil)
 delete_all_documents_1: |-
-  client.Index("movies").DeleteAllDocuments()
+  client.Index("movies").DeleteAllDocuments(context.Background(), nil)
 delete_one_document_1: |-
-  client.Index("movies").DeleteDocument("25684")
+  client.Index("movies").DeleteDocument(context.Background(), "25684", nil)
 delete_documents_by_batch_1: |-
-  client.Index("movies").DeleteDocuments([]string{
+  client.Index("movies").DeleteDocuments(context.Background(), []string{
     "23488",
     "153738",
     "437035",
     "363869",
-  })
+  }, nil)
 delete_documents_by_filter_1: |-
-  client.Index("movies").DeleteDocumentsByFilter("genres=action OR genres=adventure")
+  client.Index("movies").DeleteDocumentsByFilter(context.Background(), "genres = action OR genres = adventure", nil)
 search_post_1: |-
-  client.Index("movies").Search("american ninja", &meilisearch.SearchRequest{})
+  client.Index("movies").Search(context.Background(), "american ninja", &meilisearch.SearchRequest{})
 multi_search_1: |-
-  client.MultiSearch(&MultiSearchRequest{
-    Queries: []SearchRequest{
+  client.MultiSearch(context.Background(), &meilisearch.MultiSearchRequest{
+    Queries: []*meilisearch.SearchRequest{
       {
         IndexUID: "movies",
         Query:    "pooh",
@@ -105,49 +102,48 @@ multi_search_1: |-
     },
   })
 get_experimental_features_1: |-
-  client.ExperimentalFeatures().Get()
+  client.ExperimentalFeatures().Get(context.Background())
 update_experimental_features_1: |-
-  client.ExperimentalFeatures().SetMetrics(true).Update()
+  client.ExperimentalFeatures().SetMetrics(true).Update(context.Background())
 facet_search_1: |-
-  client.Index("books").FacetSearch(&meilisearch.FacetSearchRequest{
+  client.Index("books").FacetSearch(context.Background(), &meilisearch.FacetSearchRequest{
     FacetQuery: "fiction",
     FacetName: "genres",
     Filter: "rating > 3",
   })
 facet_search_3: |-
-  client.Index("books").FacetSearch(&meilisearch.FacetSearchRequest{
+  client.Index("books").FacetSearch(context.Background(), &meilisearch.FacetSearchRequest{
     FacetQuery: "c",
     FacetName: "genres",
-    ExhaustiveFacetCount: true
   })
 delete_tasks_1: |-
-  client.DeleteTaks(&meilisearch.DeleteTasksQuery{
+  client.DeleteTasks(context.Background(), &meilisearch.DeleteTasksQuery{
     UIDS: []int64{1, 2},
-  });
+  })
 cancel_tasks_1: |-
-  client.CancelTasks(&meilisearch.CancelTasksQuery{
+  client.CancelTasks(context.Background(), &meilisearch.CancelTasksQuery{
     UIDS: []int64{1, 2},
-  });
+  })
 get_task_1: |-
-  client.GetTask(1);
+  client.GetTask(context.Background(), 1)
 get_task_documents_1: |-
   var documents []map[string]interface{}
-  client.GetTaskDocuments(1, &documents);
+  client.GetTaskDocuments(context.Background(), 1, &documents)
 get_all_tasks_1: |-
-  client.GetTasks(nil);
+  client.GetTasks(context.Background(), nil)
 get_all_tasks_paginating_1: |-
-  client.GetTasks(&meilisearch.TasksQuery{
+  client.GetTasks(context.Background(), &meilisearch.TasksQuery{
     Limit: 2,
     From: 10,
-  });
+  })
 get_all_tasks_paginating_2: |-
-  client.GetTasks(&meilisearch.TasksQuery{
+  client.GetTasks(context.Background(), &meilisearch.TasksQuery{
     Limit: 2,
     From: 8,
-  });
+  })
 async_guide_multiple_filters_1: |-
-  client.GetTasks(&meilisearch.TasksQuery{
-    IndexUIDS: []string{"movie"},
+  client.GetTasks(context.Background(), &meilisearch.TasksQuery{
+    IndexUIDS: []string{"movies"},
     Types:     []meilisearch.TaskType{
       meilisearch.TaskTypeDocumentAdditionOrUpdate,
       meilisearch.TaskTypeDocumentDeletion,
@@ -157,36 +153,33 @@ async_guide_multiple_filters_1: |-
     },
   })
 async_guide_filter_by_statuses_1: |-
-  client.GetTasks(&meilisearch.TasksQuery{
+  client.GetTasks(context.Background(), &meilisearch.TasksQuery{
     Statuses: []meilisearch.TaskStatus{
       meilisearch.TaskStatusFailed,
-      meilisearch.TaskStatusCanceled,
     },
   })
 get_one_key_1: |-
-  client.GetKey("6062abda-a5aa-4414-ac91-ecd7944c0f8d")
+  client.GetKey(context.Background(), "6062abda-a5aa-4414-ac91-ecd7944c0f8d")
 get_all_keys_1: |-
-  client.GetKeys(&meilisearch.KeysQuery{
-    Limit: 3
-  });
+  client.GetKeys(context.Background(), &meilisearch.KeysQuery{
+    Limit: 3,
+  })
 create_a_key_1: |-
-  client.CreateKey(&meilisearch.Key{
+  client.CreateKey(context.Background(), &meilisearch.Key{
     Description: "Add documents: Products API key",
     Actions: []string{"documents.add"},
     Indexes: []string{"products"},
     ExpiresAt: time.Date(2042, time.April, 02, 0, 42, 42, 0, time.UTC),
   })
 update_a_key_1: |-
-  client.UpdateKey("6062abda-a5aa-4414-ac91-ecd7944c0f8d", &meilisearch.Key{
+  client.UpdateKey(context.Background(), "6062abda-a5aa-4414-ac91-ecd7944c0f8d", &meilisearch.Key{
+    Name: "Products/Reviews API key",
     Description: "Manage documents: Products/Reviews API key",
-    Actions: []string{"documents.add", "document.delete"},
-    Indexes: []string{"products", "reviews"},
-    ExpiresAt: time.Date(2042, time.April, 02, 0, 42, 42, 0, time.UTC),
   })
 delete_a_key_1: |-
-  client.DeleteKey("6062abda-a5aa-4414-ac91-ecd7944c0f8d")
+  client.DeleteKey(context.Background(), "6062abda-a5aa-4414-ac91-ecd7944c0f8d")
 get_settings_1: |-
-  client.Index("movies").GetSettings()
+  client.Index("movies").GetSettings(context.Background())
 update_settings_1: |-
   distinctAttribute := "movie_id"
   settings := meilisearch.Settings{
@@ -194,8 +187,9 @@ update_settings_1: |-
       "words",
       "typo",
       "proximity",
-      "attribute",
+      "attributeRank",
       "sort",
+      "wordPosition",
       "exactness",
       "release_date:desc",
       "rank:desc",
@@ -240,92 +234,83 @@ update_settings_1: |-
     },
     SearchCutoffMs: 150,
   }
-  client.Index("movies").UpdateSettings(&settings)
+  client.Index("movies").UpdateSettings(context.Background(), &settings)
 reset_settings_1: |-
-  client.Index("movies").ResetSettings()
+  client.Index("movies").ResetSettings(context.Background())
 get_synonyms_1: |-
-  client.Index("movies").GetSynonyms()
+  client.Index("movies").GetSynonyms(context.Background())
 update_synonyms_1: |-
   synonyms := map[string][]string{
     "wolverine": []string{"xmen", "logan"},
     "logan":     []string{"wolverine", "xmen"},
     "wow":       []string{"world of warcraft"},
   }
-  client.Index("movies").UpdateSynonyms(&synonyms)
+  client.Index("movies").UpdateSynonyms(context.Background(), &synonyms)
 reset_synonyms_1: |-
-  client.Index("movies").ResetSynonyms()
+  client.Index("movies").ResetSynonyms(context.Background())
 get_stop_words_1: |-
-  client.Index("movies").GetStopWords()
+  client.Index("movies").GetStopWords(context.Background())
 update_stop_words_1: |-
-  stopWords := []string{"of", "the", "to"}
-  client.Index("movies").UpdateStopWords(&stopWords)
+  stopWords := []string{"the", "of", "to"}
+  client.Index("movies").UpdateStopWords(context.Background(), &stopWords)
 reset_stop_words_1: |-
-  client.Index("movies").ResetStopWords()
+  client.Index("movies").ResetStopWords(context.Background())
 get_ranking_rules_1: |-
-  client.Index("movies").GetRankingRules()
+  client.Index("movies").GetRankingRules(context.Background())
 update_ranking_rules_1: |-
   rankingRules := []string{
     "words",
     "typo",
     "proximity",
-    "attribute",
+    "attributeRank",
     "sort",
+    "wordPosition",
     "exactness",
     "release_date:asc",
     "rank:desc",
   }
-  client.Index("movies").UpdateRankingRules(&rankingRules)
+  client.Index("movies").UpdateRankingRules(context.Background(), &rankingRules)
 reset_ranking_rules_1: |-
-  client.Index("movies").ResetRankingRules()
+  client.Index("movies").ResetRankingRules(context.Background())
 get_distinct_attribute_1: |-
-  client.Index("shoes").GetDistinctAttribute()
+  client.Index("shoes").GetDistinctAttribute(context.Background())
 update_distinct_attribute_1: |-
-  client.Index("shoes").UpdateDistinctAttribute("skuid")
+  client.Index("shoes").UpdateDistinctAttribute(context.Background(), "skuid")
 reset_distinct_attribute_1: |-
-  client.Index("shoes").ResetDistinctAttribute()
+  client.Index("shoes").ResetDistinctAttribute(context.Background())
 get_filterable_attributes_1: |-
-  client.Index("movies").GetFilterableAttributes()
+  client.Index("movies").GetFilterableAttributes(context.Background())
 update_filterable_attributes_1: |-
   filterableAttributes := []interface{}{
     "genres",
     "director",
-    AttributeRule{
-      AttributePatterns: []string{"tag"}
-      Features: AttributeFeatures{
+    meilisearch.AttributeRule{
+      AttributePatterns: []string{"*_ratings"},
+      Features: meilisearch.AttributeFeatures{
         FacetSearch: false,
-        Filter: FilterFeatures{
+        Filter: meilisearch.FilterFeatures{
           Equality:   true,
           Comparison: false,
-        }
-      }
+        },
+      },
     },
-    map[string]interface{}{
-      "attributePatterns": []interface{}{"year"}
-      "features": map[string]interface{}{
-        "facetSearch": false,
-        "filter": map[string]interface{}{
-          "equality":   true,
-          "comparison": true,
-        }
-      }
-    }
   }
-  client.Index("movies").UpdateFilterableAttributes(&filterableAttributes)
+  client.Index("movies").UpdateFilterableAttributes(context.Background(), &filterableAttributes)
 reset_filterable_attributes_1: |-
-  client.Index("movies").ResetFilterableAttributes()
+  client.Index("movies").ResetFilterableAttributes(context.Background())
 get_searchable_attributes_1: |-
-  client.Index("movies").GetSearchableAttributes()
+  client.Index("movies").GetSearchableAttributes(context.Background())
 update_searchable_attributes_1: |-
   searchableAttributes := []string{
     "title",
     "overview",
     "genres",
   }
-  client.Index("movies").UpdateSearchableAttributes(&searchableAttributes)
+  client.Index("movies").UpdateSearchableAttributes(context.Background(), &searchableAttributes)
 reset_searchable_attributes_1: |-
-  client.Index("movies").ResetSearchableAttributes()
+  client.Index("movies").ResetSearchableAttributes(context.Background())
 get_displayed_attributes_1: |-
-  client.Index("movies").GetDisplayedAttributes()
+  client.Index("movies").GetDisplayedAttributes(context.Background())
 update_displayed_attributes_1: |-
   displayedAttributes := []string{
     "title",
@@ -333,67 +318,68 @@ update_displayed_attributes_1: |-
     "genres",
     "release_date",
   }
-  client.Index("movies").UpdateDisplayedAttributes(&displayedAttributes)
+  client.Index("movies").UpdateDisplayedAttributes(context.Background(), &displayedAttributes)
 reset_displayed_attributes_1: |-
-  client.Index("movies").ResetDisplayedAttributes()
+  client.Index("movies").ResetDisplayedAttributes(context.Background())
 get_sortable_attributes_1: |-
-  client.Index("books").GetSortableAttributes()
+  client.Index("books").GetSortableAttributes(context.Background())
 update_sortable_attributes_1: |-
   sortableAttributes := []string{
     "price",
     "author",
   }
-  client.Index("books").UpdateSortableAttributes(&sortableAttributes)
+  client.Index("books").UpdateSortableAttributes(context.Background(), &sortableAttributes)
 reset_sortable_attributes_1: |-
-  client.Index("books").ResetSortableAttributes()
+  client.Index("books").ResetSortableAttributes(context.Background())
 get_typo_tolerance_1: |-
-  client.Index("books").GetTypoTolerance()
+  client.Index("books").GetTypoTolerance(context.Background())
 update_typo_tolerance_1: |-
-  client.Index("books").UpdateTypoTolerance(&meilisearch.TypoTolerance{
+  client.Index("books").UpdateTypoTolerance(context.Background(), &meilisearch.TypoTolerance{
     MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
-        OneTypo: 4,
-        TwoTypos: 10,
-      },
-      DisableOnAttributes: []string{"title"},
+      OneTypo: 4,
+      TwoTypos: 10,
+    },
+    DisableOnAttributes: []string{"title"},
   })
 reset_typo_tolerance_1: |-
-  client.Index("books").ResetTypoTolerance()
+  client.Index("books").ResetTypoTolerance(context.Background())
 get_pagination_settings_1: |-
-  client.Index("books").GetPagination()
+  client.Index("books").GetPagination(context.Background())
 update_pagination_settings_1: |-
-  client.Index("books").UpdatePagination(&meilisearch.Pagination{
-      MaxTotalHits: 100,
+  client.Index("books").UpdatePagination(context.Background(), &meilisearch.Pagination{
+    MaxTotalHits: 100,
   })
 reset_pagination_settings_1: |-
-  client.Index("books").ResetPagination()
+  client.Index("books").ResetPagination(context.Background())
 get_faceting_settings_1: |-
-  client.Index("books").GetFaceting()
+  client.Index("books").GetFaceting(context.Background())
 update_faceting_settings_1: |-
-  client.Index("books").UpdateFaceting(&meilisearch.Faceting{
-      MaxValuesPerFacet: 2,
-      SortFacetValuesBy: {
-         "*":      SortFacetTypeAlpha,
-         "genres": SortFacetTypeSampledCount,
-      }
+  client.Index("books").UpdateFaceting(context.Background(), &meilisearch.Faceting{
+    MaxValuesPerFacet: 2,
+    SortFacetValuesBy: map[string]meilisearch.SortFacetType{
+      "*":        meilisearch.SortFacetTypeAlpha,
+      "genres":   meilisearch.SortFacetTypeCount,
+      "language": meilisearch.SortFacetTypeSampledCount,
+    },
   })
 reset_faceting_settings_1: |-
-  client.Index("books").ResetFaceting()
+  client.Index("books").ResetFaceting(context.Background())
 facet_search_2: |-
-  client.Index("books").UpdateFaceting(&meilisearch.Faceting{
-      SortFacetValuesBy: {
-         "genres": SortFacetTypeCount,
-      }
+  client.Index("books").UpdateFaceting(context.Background(), &meilisearch.Faceting{
+    SortFacetValuesBy: map[string]meilisearch.SortFacetType{
+      "genres": meilisearch.SortFacetTypeCount,
+    },
   })
 get_index_stats_1: |-
-  client.Index("movies").GetStats(nil)
+  client.Index("movies").GetStats(context.Background(), nil)
 get_indexes_stats_1: |-
-  client.GetStats(nil)
+  client.GetStats(context.Background(), nil)
 get_health_1: |-
-  client.Health()
+  client.Health(context.Background())
 get_version_1: |-
-  client.GetVersion()
+  client.Version(context.Background())
 distinct_attribute_guide_1: |-
-  client.Index("jackets").UpdateDistinctAttribute("product_id")
+  client.Index("jackets").UpdateDistinctAttribute(context.Background(), "product_id")
 field_properties_guide_displayed_1: |-
   displayedAttributes := []string{
     "title",
@@ -401,37 +387,37 @@ field_properties_guide_displayed_1: |-
     "genres",
     "release_date",
   }
-  client.Index("movies").UpdateDisplayedAttributes(&displayedAttributes)
+  client.Index("movies").UpdateDisplayedAttributes(context.Background(), &displayedAttributes)
 filtering_guide_1: |-
-  resp, err := client.Index("movie_ratings").Search("Avengers", &meilisearch.SearchRequest{
-    Filter: "release_date > \"795484800\"",
+  resp, err := client.Index("movie_ratings").Search(context.Background(), "Avengers", &meilisearch.SearchRequest{
+    Filter: "release_date > 795484800",
   })
 filtering_guide_2: |-
-  resp, err := client.Index("movie_ratings").Search("Batman", &meilisearch.SearchRequest{
+  resp, err := client.Index("movie_ratings").Search(context.Background(), "Batman", &meilisearch.SearchRequest{
     Filter: "release_date > 795484800 AND (director = \"Tim Burton\" OR director = \"Christopher Nolan\")",
   })
 filtering_guide_3: |-
-  resp, err := client.Index("movie_ratings").Search("Planet of the Apes", &meilisearch.SearchRequest{
+  resp, err := client.Index("movie_ratings").Search(context.Background(), "Planet of the Apes", &meilisearch.SearchRequest{
     Filter: "release_date > 1577884550 AND (NOT director = \"Tim Burton\")",
   })
 filtering_guide_nested_1: |-
-  resp, err := client.Index("movie_ratings").Search("thriller", &meilisearch.SearchRequest{
+  resp, err := client.Index("movie_ratings").Search(context.Background(), "thriller", &meilisearch.SearchRequest{
     Filter: "rating.users >= 90",
   })
 typo_tolerance_guide_1: |-
-  client.Index("movies").UpdateTypoTolerance(&meilisearch.TypoTolerance{
+  client.Index("movies").UpdateTypoTolerance(context.Background(), &meilisearch.TypoTolerance{
     Enabled: false,
   })
 typo_tolerance_guide_2: |-
-  client.Index("movies").UpdateTypoTolerance(&meilisearch.TypoTolerance{
+  client.Index("movies").UpdateTypoTolerance(context.Background(), &meilisearch.TypoTolerance{
     DisableOnAttributes: []string{"title"},
   })
 typo_tolerance_guide_3: |-
-  client.Index("movies").UpdateTypoTolerance(&meilisearch.TypoTolerance{
+  client.Index("movies").UpdateTypoTolerance(context.Background(), &meilisearch.TypoTolerance{
     DisableOnWords: []string{"shrek"},
   })
 typo_tolerance_guide_4: |-
-  client.Index("movies").UpdateTypoTolerance(&meilisearch.TypoTolerance{
+  client.Index("movies").UpdateTypoTolerance(context.Background(), &meilisearch.TypoTolerance{
     MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
       OneTypo: 4,
       TwoTypos: 10,
@@ -439,18 +425,19 @@ typo_tolerance_guide_4: |-
   })
 add_movies_json_1: |-
   import (
+    "context"
     "encoding/json"
     "os"
   )
 
   file, _ := os.ReadFile("movies.json")
 
-  var movies interface{}
-  json.Unmarshal([]byte(file), &movies)
+  var movies []map[string]interface{}
+  json.Unmarshal(file, &movies)
 
-  client.Index("movies").AddDocuments(&movies, nil)
+  client.Index("movies").AddDocuments(context.Background(), movies, nil)
 getting_started_check_task_status: |-
-  client.GetTask(0)
+  client.GetTask(context.Background(), 0)
 getting_started_add_documents: |-
   // In the command line:
   // go get -u github.com/meilisearch/meilisearch-go
@@ -459,9 +446,10 @@ getting_started_add_documents: |-
   package main
 
   import (
-    "os"
+    "context"
     "encoding/json"
     "io"
+    "os"
 
     "github.com/meilisearch/meilisearch-go"
   )
@@ -476,17 +464,21 @@ getting_started_add_documents: |-
     var movies []map[string]interface{}
     json.Unmarshal(byteValue, &movies)
 
-    _, err := client.Index("movies").AddDocuments(movies, nil)
+    _, err := client.Index("movies").AddDocuments(context.Background(), movies, &meilisearch.DocumentOptions{
+      PrimaryKey: meilisearch.StringPtr("id"),
+    })
     if err != nil {
         panic(err)
     }
   }
 getting_started_search: |-
-  client.Index("movies").Search("botman", &meilisearch.SearchRequest{})
+  client.Index("movies").Search(context.Background(), "botman", &meilisearch.SearchRequest{})
 filtering_update_settings_1: |-
-  resp, err := client.Index("movies").UpdateFilterableAttributes(&[]interface{}{
-    "director",
+  resp, err := client.Index("movie_ratings").UpdateFilterableAttributes(context.Background(), &[]interface{}{
     "genres",
+    "director",
+    "release_date",
+    "ratings",
   })
 faceted_search_update_settings_1: |-
   filterableAttributes := []interface{}{
@@ -494,9 +486,9 @@ faceted_search_update_settings_1: |-
     "rating",
     "language",
   }
-  client.Index("movie_ratings").UpdateFilterableAttributes(&filterableAttributes)
+  client.Index("books").UpdateFilterableAttributes(context.Background(), &filterableAttributes)
 faceted_search_1: |-
-  resp, err := client.Index("books").Search("classic", &meilisearch.SearchRequest{
+  resp, err := client.Index("books").Search(context.Background(), "classic", &meilisearch.SearchRequest{
     Facets: []string{
       "genres",
       "rating",
@@ -504,37 +496,38 @@ faceted_search_1: |-
     },
   })
 post_dump_1: |-
-  resp, err := client.CreateDump()
+  resp, err := client.CreateDump(context.Background())
 sorting_guide_update_sortable_attributes_1: |-
   sortableAttributes := []string{
     "author",
     "price",
   }
-  client.Index("books").UpdateSortableAttributes(&sortableAttributes)
+  client.Index("books").UpdateSortableAttributes(context.Background(), &sortableAttributes)
 sorting_guide_update_ranking_rules_1: |-
   rankingRules := []string{
     "words",
     "sort",
     "typo",
     "proximity",
-    "attribute",
+    "attributeRank",
+    "wordPosition",
     "exactness",
   }
-  client.Index("books").UpdateRankingRules(&rankingRules)
+  client.Index("books").UpdateRankingRules(context.Background(), &rankingRules)
 sorting_guide_sort_parameter_1: |-
-  resp, err := client.Index("books").Search("science fiction", &meilisearch.SearchRequest{
+  resp, err := client.Index("books").Search(context.Background(), "science fiction", &meilisearch.SearchRequest{
     Sort: []string{
       "price:asc",
     },
   })
 sorting_guide_sort_parameter_2: |-
-  resp, err := client.Index("books").Search("butler", &meilisearch.SearchRequest{
+  resp, err := client.Index("books").Search(context.Background(), "butler", &meilisearch.SearchRequest{
     Sort: []string{
       "author:desc",
     },
   })
 sorting_guide_sort_nested_1: |-
-  resp, err := client.Index("books").Search("science fiction", &meilisearch.SearchRequest{
+  resp, err := client.Index("books").Search(context.Background(), "science fiction", &meilisearch.SearchRequest{
     Sort: []string{
       "rating.users:asc",
     },
@@ -543,39 +536,39 @@ geosearch_guide_filter_settings_1: |-
   filterableAttributes := []interface{}{
     "_geo",
   }
-  client.Index("restaurants").UpdateFilterableAttributes(&filterableAttributes)
+  client.Index("restaurants").UpdateFilterableAttributes(context.Background(), &filterableAttributes)
 geosearch_guide_filter_usage_1: |-
-  resp, err := client.Index("restaurants").Search("", &meilisearch.SearchRequest{
+  resp, err := client.Index("restaurants").Search(context.Background(), "", &meilisearch.SearchRequest{
     Filter: "_geoRadius(45.472735, 9.184019, 2000)",
   })
 geosearch_guide_filter_usage_2: |-
-  resp, err := client.Index("restaurants").Search("", &meilisearch.SearchRequest{
+  resp, err := client.Index("restaurants").Search(context.Background(), "", &meilisearch.SearchRequest{
     Filter: "_geoRadius(45.472735, 9.184019, 2000) AND type = pizza",
   })
 geosearch_guide_sort_settings_1: |-
   sortableAttributes := []string{
     "_geo",
   }
-  client.Index("restaurants").UpdateSortableAttributes(&sortableAttributes)
+  client.Index("restaurants").UpdateSortableAttributes(context.Background(), &sortableAttributes)
 geosearch_guide_sort_usage_1: |-
-  resp, err := client.Index("restaurants").Search("", &meilisearch.SearchRequest{
+  resp, err := client.Index("restaurants").Search(context.Background(), "", &meilisearch.SearchRequest{
     Sort: []string{
       "_geoPoint(48.8561446,2.2978204):asc",
     },
   })
 geosearch_guide_sort_usage_2: |-
-  resp, err := client.Index("restaurants").Search("", &meilisearch.SearchRequest{
+  resp, err := client.Index("restaurants").Search(context.Background(), "", &meilisearch.SearchRequest{
     Sort: []string{
       "_geoPoint(48.8561446,2.2978204):asc",
       "rating:desc",
     },
   })
 geosearch_guide_filter_usage_3: |-
-  client.Index("restaurants").Search("", &meilisearch.SearchRequest{
+  client.Index("restaurants").Search(context.Background(), "", &meilisearch.SearchRequest{
     Filter: "_geoBoundingBox([45.494181, 9.214024], [45.449484, 9.179175])",
   })
 primary_field_guide_create_index_primary_key: |-
-  client.CreateIndex(&meilisearch.IndexConfig{
+  client.CreateIndex(context.Background(), &meilisearch.IndexConfig{
     Uid: "books",
     PrimaryKey: "reference_number",
   })
@@ -589,36 +582,38 @@ primary_field_guide_add_document_primary_key: |-
       "price":            5.00,
     },
   }
-  refrenceNumber := "reference_number"
-  client.Index("books").AddDocuments(documents, &refrenceNumber)
+  client.Index("books").AddDocuments(context.Background(), documents, &meilisearch.DocumentOptions{
+    PrimaryKey: meilisearch.StringPtr("reference_number"),
+  })
 primary_field_guide_update_document_primary_key: |-
-  client.Index("books").UpdateIndex(&meilisearch.UpdateIndexRequestParams{
+  client.Index("books").UpdateIndex(context.Background(), &meilisearch.UpdateIndexRequestParams{
     PrimaryKey: "title",
   })
 authorization_header_1: |-
   client := meilisearch.New("MEILISEARCH_URL", meilisearch.WithAPIKey("masterKey"))
-  client.GetKeys(nil);
+  client.GetKeys(context.Background(), nil)
 tenant_token_guide_generate_sdk_1: |-
   searchRules := map[string]interface{}{
     "patient_medical_records": map[string]string{
       "filter": "user_id = 1",
     },
   }
+  apiKeyUID := "85c3c2f9-bdd6-41f1-abd8-11fcf80e0f76"
   options := &meilisearch.TenantTokenOptions{
     APIKey: "B5KdX2MY2jV6EXfUs6scSfmC...",
-    ExpiresAt: time.Date(2025, time.December, 20, 0, 0, 0, 0, time.UTC),
+    ExpiresAt: time.Date(2030, time.December, 20, 0, 0, 0, 0, time.UTC),
   }
 
-  token, err := client.GenerateTenantToken(searchRules, options);
+  token, err := client.GenerateTenantToken(apiKeyUID, searchRules, options)
 tenant_token_guide_search_sdk_1: |-
-  client := meilisearch.New("MEILISEARCH_URL", meilisearch.WithAPIKey("masterKey"))
-  client.Index("patient_medical_records").Search("blood test", &meilisearch.SearchRequest{});
+  frontEndClient := meilisearch.New("MEILISEARCH_URL", meilisearch.WithAPIKey(token))
+  frontEndClient.Index("patient_medical_records").Search(context.Background(), "blood test", &meilisearch.SearchRequest{})
 synonyms_guide_1: |-
   synonyms := map[string][]string{
     "great":      []string{"fantastic"},
     "fantastic":  []string{"great"},
   }
-  client.Index("movies").UpdateSynonyms(&synonyms)
+  client.Index("movies").UpdateSynonyms(context.Background(), &synonyms)
 date_guide_index_1: |-
   jsonFile, _ := os.Open("games.json")
   defer jsonFile.Close()
@@ -627,25 +622,25 @@ date_guide_index_1: |-
   var games []map[string]interface{}
   json.Unmarshal(byteValue, &games)
 
-  client.Index("games").AddDocuments(games, nil)
+  client.Index("games").AddDocuments(context.Background(), games, nil)
 date_guide_filterable_attributes_1: |-
   filterableAttributes := []interface{}{"release_timestamp"}
-  client.Index("games").UpdateFilterableAttributes(&filterableAttributes)
+  client.Index("games").UpdateFilterableAttributes(context.Background(), &filterableAttributes)
 date_guide_filter_1: |-
-  client.Index("games").Search("", &meilisearch.SearchRequest{
+  client.Index("games").Search(context.Background(), "", &meilisearch.SearchRequest{
     Filter: "release_timestamp >= 1514761200 AND release_timestamp < 1672527600",
   })
 date_guide_sortable_attributes_1: |-
-  sortableAttributes := []string{"release_timestamp","author"}
-  client.Index("games").UpdateSortableAttributes(&sortableAttributes)
+  sortableAttributes := []string{"release_timestamp"}
+  client.Index("games").UpdateSortableAttributes(context.Background(), &sortableAttributes)
 date_guide_sort_1: |-
-  client.Index("games").Search("", &meilisearch.SearchRequest{
+  client.Index("games").Search(context.Background(), "", &meilisearch.SearchRequest{
     Sort: []string{
       "release_timestamp:desc",
     },
   })
 distinct_attribute_guide_distinct_parameter_1: |-
-  client.Index("products").Search("white shirt", &meilisearch.SearchRequest{
+  client.Index("products").Search(context.Background(), "white shirt", &meilisearch.SearchRequest{
     Distinct: "sku",
   })
 distinct_attribute_guide_filterable_1: |-
@@ -654,147 +649,141 @@ distinct_attribute_guide_filterable_1: |-
     "sku",
     "url",
   }
-  client.Index("products").UpdateFilterableAttributes(&filterableAttributes)
+  client.Index("products").UpdateFilterableAttributes(context.Background(), &filterableAttributes)
 get_similar_post_1: |-
   resp := new(meilisearch.SimilarDocumentResult)
-  client.Index("INDEX_NAME").SearchSimilarDocuments(&meilisearch.SimilarDocumentQuery{
+  client.Index("INDEX_NAME").SearchSimilarDocuments(context.Background(), &meilisearch.SimilarDocumentQuery{
     Id: "TARGET_DOCUMENT_ID",
-    Embedder: "default",
+    Embedder: "EMBEDDER_NAME",
   }, resp)
 get_search_cutoff_1: |-
-  client.Index("movies").GetSearchCutoffMs()
+  client.Index("movies").GetSearchCutoffMs(context.Background())
 update_search_cutoff_1: |-
-  client.Index("movies").UpdateSearchCutoffMs(150)
+  client.Index("movies").UpdateSearchCutoffMs(context.Background(), 150)
 reset_search_cutoff_1: |-
-  client.Index("books").ResetSearchCutoffMs()
+  client.Index("movies").ResetSearchCutoffMs(context.Background())
 get_dictionary_1: |-
-  client.Index("books").GetDictionary()
+  client.Index("books").GetDictionary(context.Background())
 update_dictionary_1: |-
-  client.Index("books").UpdateDictionary([]string{
+  client.Index("books").UpdateDictionary(context.Background(), []string{
     "J. R. R.",
     "W. E. B.",
   })
 reset_dictionary_1: |-
-  client.Index("books").ResetDictionary()
+  client.Index("books").ResetDictionary(context.Background())
 get_separator_tokens_1: |-
-  client.Index("articles").GetSeparatorTokens()
+  client.Index("articles").GetSeparatorTokens(context.Background())
 update_separator_tokens_1: |-
-  client.Index("articles").UpdateSeparatorTokens([]string{
+  client.Index("articles").UpdateSeparatorTokens(context.Background(), []string{
     "|",
     "&hellip;",
   })
 reset_separator_tokens_1: |-
-  client.Index("articles").ResetSeparatorTokens()
+  client.Index("articles").ResetSeparatorTokens(context.Background())
 get_non_separator_tokens_1: |-
-  client.Index("articles").GetNonSeparatorTokens()
+  client.Index("articles").GetNonSeparatorTokens(context.Background())
 update_non_separator_tokens_1: |-
-  client.Index("articles").UpdateNonSeparatorTokens([]string{
+  client.Index("articles").UpdateNonSeparatorTokens(context.Background(), []string{
     "@",
     "#",
   })
 reset_non_separator_tokens_1: |-
-  client.Index("articles").ResetNonSeparatorTokens()
+  client.Index("articles").ResetNonSeparatorTokens(context.Background())
 get_proximity_precision_settings_1: |-
-  client.Index("books").GetProximityPrecision()
+  client.Index("books").GetProximityPrecision(context.Background())
 update_proximity_precision_settings_1: |-
-  client.Index("books").UpdateProximityPrecision(ByAttribute)
+  client.Index("books").UpdateProximityPrecision(context.Background(), meilisearch.ByAttribute)
 reset_proximity_precision_settings_1: |-
-  client.Index("books").ResetProximityPrecision()
+  client.Index("books").ResetProximityPrecision(context.Background())
 get_localized_attribute_settings_1: |-
-  client.index("INDEX_NAME").GetLocalizedAttributes()
+  client.Index("INDEX_NAME").GetLocalizedAttributes(context.Background())
 update_localized_attribute_settings_1: |-
-  client.index("INDEX_NAME").UpdateLocalizedAttributes([]*LocalizedAttributes{
-      { AttributePatterns: ["*_ja"], Locales: ["jpn"] },
+  client.Index("INDEX_NAME").UpdateLocalizedAttributes(context.Background(), []*meilisearch.LocalizedAttributes{
+    {AttributePatterns: []string{"*_ja"}, Locales: []string{"jpn"}},
   })
 reset_localized_attribute_settings_1: |-
-  client.index("INDEX_NAME").ResetLocalizedAttributes()
+  client.Index("INDEX_NAME").ResetLocalizedAttributes(context.Background())
 get_facet_search_settings_1: |-
-  client.Index("books").GetFacetSearch()
+  client.Index("books").GetFacetSearch(context.Background())
 update_facet_search_settings_1: |-
-  client.Index("books").UpdateFacetSearch(false)
+  client.Index("books").UpdateFacetSearch(context.Background(), false)
 reset_facet_search_settings_1: |-
-  client.Index("books").ResetFacetSearch()
+  client.Index("books").ResetFacetSearch(context.Background())
 get_prefix_search_settings_1: |-
-  client.Index("books").GetPrefixSearch()
+  client.Index("books").GetPrefixSearch(context.Background())
 update_prefix_search_settings_1: |-
-  client.Index("books").UpdatePrefixSearch("disabled")
+  client.Index("books").UpdatePrefixSearch(context.Background(), "disabled")
 reset_prefix_search_settings_1: |-
-  client.Index("books").ResetPrefixSearch()
+  client.Index("books").ResetPrefixSearch(context.Background())
 get_all_batches_1: |-
-  client.GetBatches();
+  client.GetBatches(context.Background(), nil)
 get_batch_1: |-
-  client.GetBatch(BATCH_UID);
+  client.GetBatch(context.Background(), BATCH_UID)
 webhooks_get_1: |-
-  client.ListWebhooks();
+  client.ListWebhooks(context.Background())
 webhooks_get_single_1: |-
-  client.GetWebhook("WEBHOOK_UUID");
+  client.GetWebhook(context.Background(), "WEBHOOK_UUID")
 webhooks_post_1: |-
-  client.AddWebhook(&meilisearch.AddWebhookRequest{
+  client.AddWebhook(context.Background(), &meilisearch.AddWebhookRequest{
     URL: "WEBHOOK_TARGET_URL",
     Headers: map[string]string{
       "authorization": "SECURITY_KEY",
-      "referer": "https://example.com"
+      "referer": "https://example.com",
     },
-  });
+  })
 webhooks_patch_1: |-
-  client.UpdateWebhook("WEBHOOK_UUID", &meilisearch.UpdateWebhookRequest{
-    Header: map[string]string{
-      "referer": ""
+  client.UpdateWebhook(context.Background(), "WEBHOOK_UUID", &meilisearch.UpdateWebhookRequest{
+    Headers: map[string]string{
+      "referer": "",
     },
-  });
+  })
 webhooks_delete_1: |-
-  client.DeleteWebhook("WEBHOOK_UUID");
+  client.DeleteWebhook(context.Background(), "WEBHOOK_UUID")
 get_network_1: |-
-  client.GetNetwork();
+  client.GetNetwork(context.Background())
 update_network_1: |-
-  client.UpdateNetwork(&meilisearch.UpdateNetworkRequest{
+  client.UpdateNetwork(context.Background(), &meilisearch.UpdateNetworkRequest{
     Self: meilisearch.String("ms-00"),
-    Leader: meilisearch.String("ms-00"),
     Remotes: meilisearch.NewOpt(map[string]meilisearch.Opt[meilisearch.UpdateRemote]{
       "ms-00": meilisearch.NewOpt(meilisearch.UpdateRemote{
-        URL:          meilisearch.String("https://meilisearch.com"),
-        SearchAPIKey: meilisearch.String("ReadKey"),
-        WriteAPIKey:  meilisearch.String("WriteKey"),
+        URL:          meilisearch.String("http://INSTANCE_URL"),
+        SearchAPIKey: meilisearch.String("INSTANCE_API_KEY"),
       }),
-    }),
-    Shards: meilisearch.NewOpt(map[string]meilisearch.Opt[meilisearch.UpdateRemoteShard]{
-      "ms-00": meilisearch.NewOpt(meilisearch.UpdateRemoteShard{
-        Remotes: meilisearch.NewOpt([]string{"ms-00"}),
+      "ms-01": meilisearch.NewOpt(meilisearch.UpdateRemote{
+        URL:          meilisearch.String("http://ANOTHER_INSTANCE_URL"),
+        SearchAPIKey: meilisearch.String("ANOTHER_INSTANCE_API_KEY"),
       }),
     }),
   })
 compact_index_1: |-
-  client.Index("INDEX_UID").Compact();
+  client.Index("INDEX_UID").Compact(context.Background())
 list_dynamic_search_rules_1: |-
-  client.ListSearchRules(&meilisearch.SearchRulesParams{})
+  client.ListSearchRules(context.Background(), &meilisearch.SearchRulesParams{
+    Limit: 20,
+  })
 get_dynamic_search_rule_1: |-
-  client.GetSearchRule("black-friday")
+  client.GetSearchRule(context.Background(), "black-friday")
 patch_dynamic_search_rule_1: |-
-  active := true
-  isEmpty := true
   startTime, _ := time.Parse(time.RFC3339, "2025-11-28T00:00:00Z")
   endTime, _ := time.Parse(time.RFC3339, "2025-11-28T23:59:59Z")
-  client.UpdateSearchRule("black-friday", &meilisearch.SearchRulesRequest{
+  client.UpdateSearchRule(context.Background(), "black-friday", &meilisearch.SearchRulesRequest{
     Description: "Black Friday 2025 rules",
-    Priority: 10,
-    Active: &active,
+    Precedence: meilisearch.IntPtr(10),
+    Active: meilisearch.BoolPtr(true),
     Conditions: &meilisearch.Conditions{
       Query: &meilisearch.QueryCondition{
-        IsEmpty: &isEmpty,
+        IsEmpty: meilisearch.BoolPtr(true),
       },
       Time: &meilisearch.TimeCondition{
         Start: &startTime,
         End: &endTime,
       },
     },
-    Actions: []meilisearch.Action{
-      {
-        Selector: meilisearch.Selector{
+    Actions: &meilisearch.Actions{
+      Pin: []meilisearch.Pin{
+        {
           IndexUid: "products",
           ID:       "123",
-        },
-        Action: meilisearch.ActionDef{
-          Type:     "pin",
           Position: 1,
         },
       },
@@ -802,9 +791,9 @@ patch_dynamic_search_rule_1: |-
   })
 delete_dynamic_search_rule_1: |-
   uid := "black-friday"
-  client.DeleteSearchRule(&uid)
+  client.DeleteSearchRule(context.Background(), &uid)
 post_render_template_1: |-
-  client.RenderTemplate(&meilisearch.RenderTemplateParams{
+  client.RenderTemplate(context.Background(), &meilisearch.RenderTemplateParams{
     Template: meilisearch.Template{
       Kind: meilisearch.InlineDocumentTemplate,
       Inline: "An inline document template rendered on {{doc.id}}",
@@ -817,21 +806,1575 @@ post_render_template_1: |-
     },
   })
 get_foreign_keys_setting_1: |-
-  client.Index("books").GetForeignKeys()
+  client.Index("books").GetForeignKeys(context.Background())
 update_foreign_keys_setting_1: |-
-  client.Index("books").UpdateForeignKeys([]meilisearch.ForeignKey{
+  client.Index("books").UpdateForeignKeys(context.Background(), []meilisearch.ForeignKey{
     {
       FieldName: "author",
       ForeignIndexUid: "authors",
     },
+    {
+      FieldName: "related_authors",
+      ForeignIndexUid: "authors",
+    },
   })
 reset_foreign_keys_setting_1: |-
-  client.Index("books").ResetForeignKeys()
+  client.Index("books").ResetForeignKeys(context.Background())
 get_word_position_settings_1: |-
-  client.Index("books").GetWordPosition()
+  client.Index("books").GetWordPosition(context.Background())
 update_word_position_settings_1: |-
-  client.Index("books").UpdateWordPosition(&meilisearch.WordPosition{
+  client.Index("books").UpdateWordPosition(context.Background(), &meilisearch.WordPosition{
     Enabled: meilisearch.BoolPtr(false),
   })
 reset_word_position_settings_1: |-
-  client.Index("books").ResetWordPosition()
+  client.Index("books").ResetWordPosition(context.Background())
+add_and_update_documents_1: |-
+  documents := []map[string]interface{}{
+    {"id": 1, "title": "Movie One"},
+    {"id": 2, "title": "Movie Two"},
+    {"id": 3, "title": "Movie Three"},
+  }
+  client.Index("movies").AddDocuments(context.Background(), documents, nil)
+add_and_update_documents_2: |-
+  documents := []map[string]interface{}{
+    {"id": 1, "title": "Updated Title"},
+    {"id": 99999, "title": "This document does not exist"},
+  }
+  client.Index("movies").AddDocuments(context.Background(), documents, &meilisearch.DocumentOptions{
+    SkipCreation: true,
+  })
+add_and_update_documents_3: |-
+  var result meilisearch.DocumentsResult
+  client.Index("movies").GetDocuments(context.Background(), &meilisearch.DocumentsQuery{
+    Ids: []string{"id1", "id2", "id3"},
+  }, &result)
+add_or_replace_documents_csv_1: |-
+  csvFile, _ := os.ReadFile("movies.csv")
+  client.Index("movies").AddDocumentsCsv(context.Background(), csvFile, nil)
+add_or_replace_documents_ndjson_1: |-
+  ndjsonFile, _ := os.ReadFile("movies.ndjson")
+  client.Index("movies").AddDocumentsNdjson(context.Background(), ndjsonFile, nil)
+ai_search_getting_started_embedders_1: |-
+  client.Index("kitchenware").UpdateEmbedders(context.Background(), map[string]meilisearch.Embedder{
+    "products-openai": {
+      Source:           meilisearch.OpenaiEmbedderSource,
+      APIKey:           "OPEN_AI_API_KEY",
+      Model:            "text-embedding-3-small",
+      DocumentTemplate: "An object used in a kitchen named '{{doc.name}}'",
+    },
+  })
+ai_search_getting_started_search_1: |-
+  client.Index("kitchenware").Search(context.Background(), "kitchen utensils made of wood", &meilisearch.SearchRequest{
+    Hybrid: &meilisearch.SearchRequestHybrid{
+      Embedder: "products-openai",
+    },
+  })
+ai_search_user_embeddings_documents_1: |-
+  documents := []map[string]interface{}{
+    {"id": 0, "_vectors": map[string]interface{}{"EMBEDDER_NAME": []float64{0, 0.8, -0.2}}, "text": "frying pan"},
+    {"id": 1, "_vectors": map[string]interface{}{"EMBEDDER_NAME": []float64{1, -0.2, 0}}, "text": "baking dish"},
+  }
+  client.Index("INDEX_NAME").AddDocuments(context.Background(), documents, nil)
+ai_search_user_embeddings_search_vector_filter_1: |-
+  client.Index("INDEX_NAME").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Vector: []float32{0, 1, 2},
+    Filter: "price < 10",
+    Sort:   []string{"price:asc"},
+    Hybrid: &meilisearch.SearchRequestHybrid{
+      Embedder: "EMBEDDER_NAME",
+    },
+  })
+analytics_search_with_metadata_1: |-
+  client.Index("movies").Search(context.Background(), "action hero", &meilisearch.SearchRequest{
+    IncludeMetadata: true,
+  })
+async_guide_filter_by_statuses_2: |-
+  client.GetTasks(context.Background(), &meilisearch.TasksQuery{
+    Statuses: []meilisearch.TaskStatus{
+      meilisearch.TaskStatusFailed,
+      meilisearch.TaskStatusCanceled,
+    },
+  })
+attributes_to_search_on_1: |-
+  client.Index("movies").Search(context.Background(), "adventure", &meilisearch.SearchRequest{
+    AttributesToSearchOn: []string{"title"},
+  })
+basic_search_1: |-
+  client.Index("movies").Search(context.Background(), "galaxy", &meilisearch.SearchRequest{})
+basic_search_2: |-
+  client.Index("movies").Search(context.Background(), "galxy", &meilisearch.SearchRequest{})
+basic_search_3: |-
+  client.Index("movies").Search(context.Background(), "dark knight", &meilisearch.SearchRequest{})
+basic_search_4: |-
+  client.Index("movies").Search(context.Background(), "action", &meilisearch.SearchRequest{
+    Limit:  5,
+    Offset: 10,
+  })
+basic_security_tutorial_admin_1: |-
+  client := meilisearch.New("MEILISEARCH_URL", meilisearch.WithAPIKey("DEFAULT_ADMIN_API_KEY"))
+  client.CreateIndex(context.Background(), &meilisearch.IndexConfig{
+    Uid:        "medical_records",
+    PrimaryKey: "id",
+  })
+basic_security_tutorial_search_1: |-
+  client := meilisearch.New("MEILISEARCH_URL", meilisearch.WithAPIKey("DEFAULT_SEARCH_API_KEY"))
+  client.Index("medical_records").Search(context.Background(), "appointments", &meilisearch.SearchRequest{})
+binary_quantization_2: |-
+  client.Index("products").UpdateEmbedders(context.Background(), map[string]meilisearch.Embedder{
+    "default": {
+      Source:          meilisearch.OpenaiEmbedderSource,
+      APIKey:          "OPEN_AI_API_KEY",
+      Model:           "text-embedding-3-large",
+      BinaryQuantized: true,
+    },
+  })
+boost_results_across_indexes_1: |-
+  client.MultiSearch(context.Background(), &meilisearch.MultiSearchRequest{
+    Federation: &meilisearch.MultiSearchFederation{},
+    Queries: []*meilisearch.SearchRequest{
+      {
+        IndexUID:          "products",
+        Query:             "wireless headphones",
+        FederationOptions: &meilisearch.SearchFederationOptions{Weight: 1.5},
+      },
+      {
+        IndexUID:          "blog_posts",
+        Query:             "wireless headphones",
+        FederationOptions: &meilisearch.SearchFederationOptions{Weight: 0.8},
+      },
+    },
+  })
+build_faceted_navigation_1: |-
+  client.Index("books").Search(context.Background(), "classic", &meilisearch.SearchRequest{
+    Filter: "genres = Classics",
+    Facets: []string{"genres", "language", "rating"},
+  })
+build_faceted_navigation_2: |-
+  client.Index("books").Search(context.Background(), "classic", &meilisearch.SearchRequest{
+    Filter: "genres = Classics AND language = English AND rating >= 4",
+    Facets: []string{"genres", "language", "rating"},
+  })
+build_unified_search_bar_1: |-
+  client.MultiSearch(context.Background(), &meilisearch.MultiSearchRequest{
+    Queries: []*meilisearch.SearchRequest{
+      {
+        IndexUID:             "products",
+        Query:                "running shoes",
+        Limit:                4,
+        AttributesToRetrieve: []string{"id", "name", "price", "image_url"},
+      },
+      {
+        IndexUID:             "articles",
+        Query:                "running shoes",
+        Limit:                3,
+        AttributesToRetrieve: []string{"id", "title", "excerpt"},
+      },
+      {
+        IndexUID:             "users",
+        Query:                "running shoes",
+        Limit:                2,
+        AttributesToRetrieve: []string{"id", "username", "avatar_url"},
+      },
+    },
+  })
+build_unified_search_bar_2: |-
+  client.MultiSearch(context.Background(), &meilisearch.MultiSearchRequest{
+    Federation: &meilisearch.MultiSearchFederation{},
+    Queries: []*meilisearch.SearchRequest{
+      {
+        IndexUID:          "products",
+        Query:             "running shoes",
+        FederationOptions: &meilisearch.SearchFederationOptions{Weight: 1.2},
+      },
+      {
+        IndexUID: "articles",
+        Query:    "running shoes",
+      },
+      {
+        IndexUID: "users",
+        Query:    "running shoes",
+      },
+    },
+  })
+chat_create_key_1: |-
+  client.CreateKey(context.Background(), &meilisearch.Key{
+    Name:        "Chat API Key",
+    Description: "API key for chat completions",
+    Actions:     []string{"search", "chatCompletions"},
+    Indexes:     []string{"*"},
+  })
+chat_get_settings_1: |-
+  client.GetChatWorkspaceSettings(context.Background(), "WORKSPACE_NAME")
+chats_api_streaming_completion_1: |-
+  stream, err := client.ChatCompletionStream(context.Background(), "WORKSPACE_NAME", &meilisearch.ChatCompletionQuery{
+    Model:  "PROVIDER_MODEL_UID",
+    Stream: true,
+    Messages: []*meilisearch.ChatCompletionMessage{
+      {
+        Role:    meilisearch.ChatRoleUser,
+        Content: "What movies are about artificial intelligence?",
+      },
+    },
+  })
+  if err != nil {
+    log.Fatal(err)
+  }
+  defer stream.Close()
+
+  for stream.Next() {
+    chunk := stream.Current()
+    if len(chunk.Choices) > 0 && chunk.Choices[0].Delta.Content != nil {
+      fmt.Print(*chunk.Choices[0].Delta.Content)
+    }
+  }
+cloudflare_embedder_1: |-
+  client.Index("INDEX_NAME").UpdateSettings(context.Background(), &meilisearch.Settings{
+    Embedders: map[string]meilisearch.Embedder{
+      "cloudflare": {
+        Source:           meilisearch.RestEmbedderSource,
+        APIKey:           "<CLOUDFLARE_API_KEY>",
+        Dimensions:       384,
+        DocumentTemplate: "A product named '{{doc.name}}': {{doc.description}}",
+        URL:              "https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/run/@cf/baai/bge-small-en-v1.5",
+        Request: map[string]interface{}{
+          "text": []string{"{{text}}", "{{..}}"},
+        },
+        Response: map[string]interface{}{
+          "result": map[string]interface{}{
+            "data": []string{"{{embedding}}", "{{..}}"},
+          },
+        },
+      },
+    },
+  })
+combine_filters_and_sort_1: |-
+  client.Index("movies").UpdateSettings(context.Background(), &meilisearch.Settings{
+    FilterableAttributes: []string{"genres", "release_date"},
+    SortableAttributes:   []string{"rating", "release_date"},
+  })
+combine_filters_and_sort_2: |-
+  client.Index("movies").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Filter: "genres = Action",
+    Sort:   []string{"rating:desc"},
+  })
+combine_filters_and_sort_3: |-
+  client.Index("movies").Search(context.Background(), "hero", &meilisearch.SearchRequest{
+    Filter: "genres = Action AND rating > 7.0",
+    Sort:   []string{"release_date:desc"},
+  })
+combine_filters_and_sort_4: |-
+  client.Index("restaurants").Search(context.Background(), "pizza", &meilisearch.SearchRequest{
+    Filter: "_geoRadius(45.472735, 9.184019, 2000)",
+    Sort:   []string{"rating:desc"},
+  })
+combine_filters_and_sort_5: |-
+  client.Index("movies").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Filter: "genres = Action",
+    Sort:   []string{"rating:desc", "release_date:desc"},
+  })
+combine_text_and_image_search_1: |-
+  client.Index("products").UpdateSettings(context.Background(), &meilisearch.Settings{
+    Embedders: map[string]meilisearch.Embedder{
+      "text": {
+        Source:           meilisearch.OpenaiEmbedderSource,
+        APIKey:           "OPEN_AI_API_KEY",
+        Model:            "text-embedding-3-small",
+        DocumentTemplate: "A product called {{doc.name}}: {{doc.description}}",
+      },
+      "image": {
+        Source:     meilisearch.RestEmbedderSource,
+        URL:        "https://api.voyageai.com/v1/multimodalembeddings",
+        APIKey:     "VOYAGE_API_KEY",
+        Dimensions: 1024,
+        IndexingFragments: map[string]meilisearch.Fragment{
+          "image": {Value: map[string]any{
+            "content": []map[string]any{
+              {"type": "image_url", "image_url": "{{doc.image_url}}"},
+            },
+          }},
+        },
+        SearchFragments: map[string]meilisearch.Fragment{
+          "image": {Value: map[string]any{
+            "content": []map[string]any{
+              {"type": "image_url", "image_url": "{{media.image}}"},
+            },
+          }},
+        },
+        Request: map[string]interface{}{
+          "inputs": []string{"{{fragment}}", "{{..}}"},
+          "model":  "voyage-multimodal-3",
+        },
+        Response: map[string]interface{}{
+          "data": []interface{}{
+            map[string]interface{}{"embedding": "{{embedding}}"},
+            "{{..}}",
+          },
+        },
+      },
+    },
+  })
+combine_text_and_image_search_2: |-
+  client.MultiSearch(context.Background(), &meilisearch.MultiSearchRequest{
+    Federation: &meilisearch.MultiSearchFederation{},
+    Queries: []*meilisearch.SearchRequest{
+      {
+        IndexUID: "products",
+        Query:    "comfortable running shoes",
+        Hybrid: &meilisearch.SearchRequestHybrid{
+          Embedder:      "text",
+          SemanticRatio: 0.8,
+        },
+      },
+      {
+        IndexUID: "products",
+        Media: map[string]any{
+          "image": "https://example.com/red-sneaker.jpg",
+        },
+        Hybrid: &meilisearch.SearchRequestHybrid{
+          Embedder:      "image",
+          SemanticRatio: 1.0,
+        },
+      },
+    },
+  })
+combine_text_and_image_search_3: |-
+  client.MultiSearch(context.Background(), &meilisearch.MultiSearchRequest{
+    Federation: &meilisearch.MultiSearchFederation{},
+    Queries: []*meilisearch.SearchRequest{
+      {
+        IndexUID: "products",
+        Query:    "comfortable running shoes",
+        Hybrid: &meilisearch.SearchRequestHybrid{
+          Embedder:      "text",
+          SemanticRatio: 0.8,
+        },
+        FederationOptions: &meilisearch.SearchFederationOptions{Weight: 1.0},
+      },
+      {
+        IndexUID: "products",
+        Media: map[string]any{
+          "image": "https://example.com/red-sneaker.jpg",
+        },
+        Hybrid: &meilisearch.SearchRequestHybrid{
+          Embedder:      "image",
+          SemanticRatio: 1.0,
+        },
+        FederationOptions: &meilisearch.SearchFederationOptions{Weight: 0.5},
+      },
+    },
+  })
+combine_text_and_image_search_5: |-
+  client.MultiSearch(context.Background(), &meilisearch.MultiSearchRequest{
+    Federation: &meilisearch.MultiSearchFederation{},
+    Queries: []*meilisearch.SearchRequest{
+      {
+        IndexUID: "products",
+        Query:    "summer dress",
+        Hybrid: &meilisearch.SearchRequestHybrid{
+          Embedder:      "text",
+          SemanticRatio: 0.7,
+        },
+        FederationOptions: &meilisearch.SearchFederationOptions{Weight: 1.0},
+      },
+      {
+        IndexUID: "inspiration",
+        Media: map[string]any{
+          "image": "https://example.com/summer-outfit.jpg",
+        },
+        Hybrid: &meilisearch.SearchRequestHybrid{
+          Embedder:      "image",
+          SemanticRatio: 1.0,
+        },
+        FederationOptions: &meilisearch.SearchFederationOptions{Weight: 0.6},
+      },
+    },
+  })
+compact_an_index_1: |-
+  client.Index("movies").Compact(context.Background())
+composite_embedders_1: |-
+  client.Index("movies").UpdateEmbedders(context.Background(), map[string]meilisearch.Embedder{
+    "hybrid": {
+      Source: meilisearch.CompositeEmbedderSource,
+      SearchEmbedder: &meilisearch.Embedder{
+        Source: meilisearch.HuggingFaceEmbedderSource,
+        Model:  "BAAI/bge-base-en-v1.5",
+      },
+      IndexingEmbedder: &meilisearch.Embedder{
+        Source: meilisearch.RestEmbedderSource,
+        URL:    "https://your-embedding-api.example.com/embed",
+        Request: map[string]interface{}{
+          "input": "{{text}}",
+        },
+        Response: map[string]interface{}{
+          "data": []interface{}{
+            map[string]interface{}{"embedding": "{{embedding}}"},
+          },
+        },
+        Dimensions: 768,
+      },
+    },
+  })
+composite_embedders_2: |-
+  client.Index("movies").Search(context.Background(), "feel-good adventure movie", &meilisearch.SearchRequest{
+    Hybrid: &meilisearch.SearchRequestHybrid{
+      SemanticRatio: 0.7,
+      Embedder:      "hybrid",
+    },
+  })
+configure_cohere_embedder_1: |-
+  client.Index("INDEX_NAME").UpdateSettings(context.Background(), &meilisearch.Settings{
+    Embedders: map[string]meilisearch.Embedder{
+      "my-cohere": {
+        Source:           meilisearch.RestEmbedderSource,
+        URL:              "https://api.cohere.com/v1/embed",
+        APIKey:           "COHERE_API_KEY",
+        Dimensions:       1024,
+        DocumentTemplate: "A product named '{{doc.name}}' described as '{{doc.description}}'",
+        Request: map[string]interface{}{
+          "model":      "embed-english-v3.0",
+          "texts":      []string{"{{text}}", "{{..}}"},
+          "input_type": "search_document",
+        },
+        Response: map[string]interface{}{
+          "embeddings": []string{"{{embedding}}", "{{..}}"},
+        },
+      },
+    },
+  })
+configure_granular_filters_1: |-
+  client.Index("products").UpdateFilterableAttributes(context.Background(), &[]interface{}{
+    meilisearch.AttributeRule{
+      AttributePatterns: []string{"genre", "artist"},
+      Features: meilisearch.AttributeFeatures{
+        FacetSearch: true,
+        Filter: meilisearch.FilterFeatures{
+          Equality:   true,
+          Comparison: false,
+        },
+      },
+    },
+    meilisearch.AttributeRule{
+      AttributePatterns: []string{"price", "rating"},
+      Features: meilisearch.AttributeFeatures{
+        FacetSearch: false,
+        Filter: meilisearch.FilterFeatures{
+          Equality:   true,
+          Comparison: true,
+        },
+      },
+    },
+  })
+configure_huggingface_embedder_1: |-
+  client.Index("INDEX_NAME").UpdateSettings(context.Background(), &meilisearch.Settings{
+    Embedders: map[string]meilisearch.Embedder{
+      "my-hf": {
+        Source:           meilisearch.HuggingFaceEmbedderSource,
+        Model:            "BAAI/bge-base-en-v1.5",
+        DocumentTemplate: "A product named '{{doc.name}}' described as '{{doc.description}}'",
+      },
+    },
+  })
+configure_openai_embedder_1: |-
+  client.Index("INDEX_NAME").UpdateSettings(context.Background(), &meilisearch.Settings{
+    Embedders: map[string]meilisearch.Embedder{
+      "my-openai": {
+        Source:           meilisearch.OpenaiEmbedderSource,
+        Model:            "text-embedding-3-small",
+        APIKey:           "OPEN_AI_API_KEY",
+        DocumentTemplate: "A product named '{{doc.name}}' described as '{{doc.description}}'",
+      },
+    },
+  })
+configure_rest_embedder_1: |-
+  client.Index("INDEX_NAME").UpdateEmbedders(context.Background(), map[string]meilisearch.Embedder{
+    "EMBEDDER_NAME": {
+      Source: meilisearch.RestEmbedderSource,
+      URL:    "PROVIDER_URL",
+      Request: map[string]interface{}{
+        "model": "MODEL_NAME",
+        "input": []string{"{{text}}", "{{..}}"},
+      },
+      Response: map[string]interface{}{
+        "data": []interface{}{
+          map[string]interface{}{"embedding": "{{embedding}}"},
+          "{{..}}",
+        },
+      },
+      APIKey:           "PROVIDER_API_KEY",
+      DocumentTemplate: "SHORT_AND_RELEVANT_DOCUMENT_TEMPLATE",
+    },
+  })
+debug_search_performance_1: |-
+  client.Index("movies").Search(context.Background(), "glass", &meilisearch.SearchRequest{
+    ShowPerformanceDetails: true,
+  })
+debug_search_performance_2: |-
+  client.MultiSearch(context.Background(), &meilisearch.MultiSearchRequest{
+    Queries: []*meilisearch.SearchRequest{
+      {
+        IndexUID:               "movies",
+        Query:                  "glass",
+        ShowPerformanceDetails: true,
+      },
+      {
+        IndexUID:               "actors",
+        Query:                  "samuel",
+        ShowPerformanceDetails: true,
+      },
+    },
+  })
+debug_search_performance_4: |-
+  var result meilisearch.SimilarDocumentResult
+  client.Index("movies").SearchSimilarDocuments(context.Background(), &meilisearch.SimilarDocumentQuery{
+    Id:                     "143",
+    Embedder:               "EMBEDDER_NAME",
+    ShowPerformanceDetails: true,
+  }, &result)
+delete_documents_at_scale_1: |-
+  client.Index("listings").UpdateSettings(context.Background(), &meilisearch.Settings{
+    FilterableAttributes: []string{"status", "expires_at"},
+  })
+delete_documents_at_scale_2: |-
+  client.Index("products").DeleteDocumentsByFilter(context.Background(), "status = 'archived'", nil)
+delete_documents_at_scale_3: |-
+  client.Index("products").DeleteDocuments(context.Background(), []string{"id1", "id2", "id3", "id4", "id5"}, nil)
+document_relations_1: |-
+  documents := []map[string]interface{}{
+    {"id": 1, "name": "Tom Hanks", "born": 1956},
+    {"id": 2, "name": "Robin Wright", "born": 1966},
+    {"id": 3, "name": "Gary Sinise", "born": 1955},
+  }
+  client.Index("actors").AddDocuments(context.Background(), documents, nil)
+document_relations_2: |-
+  client.Index("movies").UpdateSettings(context.Background(), &meilisearch.Settings{
+    ForeignKeys: []meilisearch.ForeignKey{
+      {
+        FieldName:       "actors",
+        ForeignIndexUid: "actors",
+      },
+    },
+  })
+document_relations_3: |-
+  documents := []map[string]interface{}{
+    {"id": 1, "title": "Forrest Gump", "actors": []int{1, 2, 3}},
+    {"id": 2, "title": "Cast Away", "actors": []int{1}},
+  }
+  client.Index("movies").AddDocuments(context.Background(), documents, nil)
+document_relations_4: |-
+  client.Index("movies").Search(context.Background(), "forrest", &meilisearch.SearchRequest{})
+edit_documents_with_functions_1: |-
+  client.Index("movies").UpdateDocumentsByFunction(context.Background(), &meilisearch.UpdateDocumentByFunctionRequest{
+    Function: "doc.title = doc.title.to_upper()",
+  })
+edit_documents_with_functions_2: |-
+  client.Index("movies").UpdateDocumentsByFunction(context.Background(), &meilisearch.UpdateDocumentByFunctionRequest{
+    Function: "doc.status = \"archived\"",
+    Filter:   "release_date < \"2000-01-01\"",
+  })
+edit_documents_with_functions_3: |-
+  client.Index("products").UpdateDocumentsByFunction(context.Background(), &meilisearch.UpdateDocumentByFunctionRequest{
+    Function: "if context.discounted_ids.contains(doc.id) { doc.price = doc.price * 0.8 }",
+    Context: map[string]interface{}{
+      "discounted_ids": []int{1, 42, 99, 120},
+    },
+    Filter: "category = \"electronics\"",
+  })
+edit_documents_with_functions_4: |-
+  client.Index("movies").UpdateDocumentsByFunction(context.Background(), &meilisearch.UpdateDocumentByFunctionRequest{
+    Function: "doc.title_upper = doc.title.to_upper()",
+  })
+edit_documents_with_functions_5: |-
+  client.Index("users").UpdateDocumentsByFunction(context.Background(), &meilisearch.UpdateDocumentByFunctionRequest{
+    Function: "doc.remove(\"temporary_field\")",
+  })
+edit_documents_with_functions_6: |-
+  client.Index("contacts").UpdateDocumentsByFunction(context.Background(), &meilisearch.UpdateDocumentByFunctionRequest{
+    Function: "doc.full_name = `${doc.first_name} ${doc.last_name}`",
+  })
+edit_documents_with_functions_7: |-
+  client.Index("products").UpdateDocumentsByFunction(context.Background(), &meilisearch.UpdateDocumentByFunctionRequest{
+    Function: "if doc.stock == 0 { doc.availability = \"out_of_stock\" } else { doc.availability = \"in_stock\" }",
+  })
+edit_documents_with_functions_8: |-
+  client.Index("articles").UpdateDocumentsByFunction(context.Background(), &meilisearch.UpdateDocumentByFunctionRequest{
+    Function: "doc.tags = context.tags",
+    Context: map[string]interface{}{
+      "tags": []string{"featured", "2026"},
+    },
+    Filter: "category = \"blog\"",
+  })
+export_data_1: |-
+  client.Export(context.Background(), &meilisearch.ExportParams{
+    URL:    "https://destination-instance.example.com",
+    APIKey: "destination-api-key",
+  })
+export_post_1: |-
+  client.Export(context.Background(), &meilisearch.ExportParams{
+    URL: "TARGET_INSTANCE_URL",
+    Indexes: map[string]meilisearch.IndexExportOptions{
+      "*": {OverrideSettings: true},
+    },
+  })
+facet_search_exhaustive_1: |-
+  client.Index("books").FacetSearch(context.Background(), &meilisearch.FacetSearchRequest{
+    FacetName:            "genres",
+    FacetQuery:           "c",
+    ExhaustiveFacetCount: true,
+  })
+federated_search_add_documents_1: |-
+  file, _ := os.ReadFile("crm-profiles.json")
+
+  var profiles []map[string]interface{}
+  json.Unmarshal(file, &profiles)
+
+  client.Index("profiles").AddDocuments(context.Background(), profiles, nil)
+federated_search_distinct_1: |-
+  client.MultiSearch(context.Background(), &meilisearch.MultiSearchRequest{
+    Federation: &meilisearch.MultiSearchFederation{
+      Distinct: "client_name",
+    },
+    Queries: []*meilisearch.SearchRequest{
+      {IndexUID: "profiles", Query: "Nguyen"},
+      {IndexUID: "chats", Query: "Nguyen"},
+      {IndexUID: "tickets", Query: "Nguyen"},
+    },
+  })
+federated_search_filterable_attributes_1: |-
+  client.Index("profiles").UpdateFilterableAttributes(context.Background(), &[]interface{}{
+    "client_name",
+  })
+federated_search_multi_search_1: |-
+  client.MultiSearch(context.Background(), &meilisearch.MultiSearchRequest{
+    Federation: &meilisearch.MultiSearchFederation{},
+    Queries: []*meilisearch.SearchRequest{
+      {
+        IndexUID: "chats",
+        Query:    "natasha",
+      },
+      {
+        IndexUID: "profiles",
+        Query:    "natasha",
+      },
+      {
+        IndexUID: "tickets",
+        Query:    "natasha",
+      },
+    },
+  })
+federated_search_multi_search_weight_1: |-
+  client.MultiSearch(context.Background(), &meilisearch.MultiSearchRequest{
+    Federation: &meilisearch.MultiSearchFederation{},
+    Queries: []*meilisearch.SearchRequest{
+      {
+        IndexUID: "chats",
+        Query:    "rotondo",
+      },
+      {
+        IndexUID:          "profiles",
+        Query:             "rotondo",
+        FederationOptions: &meilisearch.SearchFederationOptions{Weight: 1.2},
+      },
+      {
+        IndexUID: "tickets",
+        Query:    "rotondo",
+      },
+    },
+  })
+filter_by_geo_bounding_box_1: |-
+  client.Index("restaurants").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Filter: "_geoBoundingBox([45.494181, 9.214024], [45.449484, 9.179175]) AND type = pizza",
+  })
+filter_by_geo_polygon_1: |-
+  client.Index("restaurants").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Filter: "_geoPolygon([45.490, 9.170], [45.490, 9.210], [45.450, 9.190])",
+  })
+filter_by_geo_polygon_2: |-
+  client.Index("restaurants").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Filter: "_geoPolygon([45.495, 9.175], [45.495, 9.205], [45.475, 9.215], [45.450, 9.195], [45.460, 9.165])",
+  })
+filter_by_geo_polygon_3: |-
+  client.Index("restaurants").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Filter: "_geoPolygon([45.490, 9.170], [45.490, 9.210], [45.450, 9.190]) AND type = pizza",
+  })
+filter_by_geo_polygon_4: |-
+  client.Index("restaurants").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Filter: "_geoPolygon([45.490, 9.170], [45.490, 9.210], [45.450, 9.190]) AND _geoRadius(45.472735, 9.184019, 1000)",
+  })
+generate_user_context_1: |-
+  client.Index("products").Search(context.Background(), "running shoes", &meilisearch.SearchRequest{
+    Personalize: &meilisearch.SearchRequestPersonalize{
+      UserContext: "Prefers lightweight trail running shoes from Salomon or Hoka, mid-range budget, runs 30 miles per week.",
+    },
+  })
+geosearch_guide_filter_settings_2: |-
+  client.Index("neighborhoods").UpdateFilterableAttributes(context.Background(), &[]interface{}{
+    "_geojson",
+  })
+get_documents_post_with_filter_1: |-
+  var result meilisearch.DocumentsResult
+  client.Index("movies").GetDocuments(context.Background(), &meilisearch.DocumentsQuery{
+    Filter: "genres = Action AND rating > 8",
+  }, &result)
+good_practices_settings_1: |-
+  client.Index("movies").UpdateSettings(context.Background(), &meilisearch.Settings{
+    SearchableAttributes: []string{"title", "overview"},
+    FilterableAttributes: []string{"genre", "release_year"},
+    SortableAttributes:   []string{"release_year", "rating"},
+  })
+handle_large_facet_cardinality_1: |-
+  client.Index("products").UpdateFaceting(context.Background(), &meilisearch.Faceting{
+    MaxValuesPerFacet: 200,
+  })
+handle_large_facet_cardinality_2: |-
+  client.Index("products").FacetSearch(context.Background(), &meilisearch.FacetSearchRequest{
+    FacetName:  "brand",
+    FacetQuery: "ni",
+  })
+handle_large_facet_cardinality_3: |-
+  client.Index("products").FacetSearch(context.Background(), &meilisearch.FacetSearchRequest{
+    FacetName:  "brand",
+    FacetQuery: "ni",
+    Q:          "running shoes",
+  })
+handle_large_facet_cardinality_4: |-
+  client.Index("products").FacetSearch(context.Background(), &meilisearch.FacetSearchRequest{
+    FacetName:  "brand",
+    FacetQuery: "ni",
+    Q:          "running shoes",
+    Filter:     "price < 200",
+  })
+highlight_search_results_1: |-
+  client.Index("movies").Search(context.Background(), "knight", &meilisearch.SearchRequest{
+    AttributesToHighlight: []string{"title", "overview"},
+  })
+highlight_search_results_2: |-
+  client.Index("movies").Search(context.Background(), "knight", &meilisearch.SearchRequest{
+    AttributesToHighlight: []string{"*"},
+  })
+highlight_search_results_3: |-
+  client.Index("movies").Search(context.Background(), "knight", &meilisearch.SearchRequest{
+    AttributesToHighlight: []string{"title"},
+    HighlightPreTag:       "<strong class=\"highlight\">",
+    HighlightPostTag:      "</strong>",
+  })
+highlight_search_results_4: |-
+  client.Index("movies").Search(context.Background(), "battle", &meilisearch.SearchRequest{
+    AttributesToCrop: []string{"overview"},
+    CropLength:       20,
+  })
+highlight_search_results_5: |-
+  client.Index("movies").Search(context.Background(), "mystery", &meilisearch.SearchRequest{
+    AttributesToCrop: []string{"overview:40", "tagline:10"},
+  })
+highlight_search_results_6: |-
+  client.Index("movies").Search(context.Background(), "mystery", &meilisearch.SearchRequest{
+    AttributesToCrop: []string{"overview"},
+    CropMarker:       " [...]",
+  })
+highlight_search_results_7: |-
+  client.Index("movies").Search(context.Background(), "space adventure", &meilisearch.SearchRequest{
+    AttributesToHighlight: []string{"title", "overview"},
+    AttributesToCrop:      []string{"overview"},
+    CropLength:            25,
+    HighlightPreTag:       "<mark>",
+    HighlightPostTag:      "</mark>",
+    CropMarker:            "...",
+  })
+huggingface_gpu_embedders_1: |-
+  client.Index("INDEX_NAME").UpdateEmbedders(context.Background(), map[string]meilisearch.Embedder{
+    "default": {
+      Source: meilisearch.HuggingFaceEmbedderSource,
+    },
+  })
+image_search_multimodal_search_image_1: |-
+  client.Index("INDEX_NAME").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Media: map[string]any{
+      "image": map[string]any{
+        "mime": "image/jpeg",
+        "data": "<BASE64_ENCODED_IMAGE>",
+      },
+    },
+    Hybrid: &meilisearch.SearchRequestHybrid{
+      Embedder: "MULTIMODAL_EMBEDDER_NAME",
+    },
+  })
+image_search_multimodal_search_text_1: |-
+  client.Index("INDEX_NAME").Search(context.Background(), "a mountain sunset with snow", &meilisearch.SearchRequest{
+    Hybrid: &meilisearch.SearchRequestHybrid{
+      Embedder: "MULTIMODAL_EMBEDDER_NAME",
+    },
+  })
+image_search_multimodal_settings_1: |-
+  client.Index("INDEX_NAME").UpdateSettings(context.Background(), &meilisearch.Settings{
+    Embedders: map[string]meilisearch.Embedder{
+      "MULTIMODAL_EMBEDDER_NAME": {
+        Source:     meilisearch.RestEmbedderSource,
+        URL:        "https://api.voyageai.com/v1/multimodalembeddings",
+        APIKey:     "VOYAGE_API_KEY",
+        Dimensions: 1024,
+        IndexingFragments: map[string]meilisearch.Fragment{
+          "TEXTUAL_FRAGMENT_NAME": {Value: map[string]any{
+            "content": []map[string]any{
+              {"type": "text", "text": "A document named {{doc.title}} described as {{doc.description}}"},
+            },
+          }},
+          "IMAGE_FRAGMENT_NAME": {Value: map[string]any{
+            "content": []map[string]any{
+              {"type": "image_url", "image_url": "{{doc.poster_url}}"},
+            },
+          }},
+        },
+        SearchFragments: map[string]meilisearch.Fragment{
+          "USER_TEXT_FRAGMENT": {Value: map[string]any{
+            "content": []map[string]any{
+              {"type": "text", "text": "{{q}}"},
+            },
+          }},
+          "USER_SUBMITTED_IMAGE_FRAGMENT": {Value: map[string]any{
+            "content": []map[string]any{
+              {"type": "image_base64", "image_base64": "data:{{media.image.mime}};base64,{{media.image.data}}"},
+            },
+          }},
+        },
+        Request: map[string]interface{}{
+          "inputs": []string{"{{fragment}}", "{{..}}"},
+          "model":  "voyage-multimodal-3",
+        },
+        Response: map[string]interface{}{
+          "data": []interface{}{
+            map[string]interface{}{"embedding": "{{embedding}}"},
+            "{{..}}",
+          },
+        },
+      },
+    },
+  })
+image_search_user_embeddings_search_1: |-
+  client.Index("INDEX_NAME").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Vector: VECTORIZED_QUERY,
+    Hybrid: &meilisearch.SearchRequestHybrid{
+      Embedder: "EMBEDDER_NAME",
+    },
+  })
+image_search_user_embeddings_search_q_1: |-
+  client.Index("INDEX_NAME").Search(context.Background(), "QUERY", &meilisearch.SearchRequest{
+    Vector: VECTORIZED_QUERY,
+    Hybrid: &meilisearch.SearchRequestHybrid{
+      Embedder: "EMBEDDER_NAME",
+    },
+  })
+import_large_datasets_1: |-
+  client.Index("products").UpdateSettings(context.Background(), &meilisearch.Settings{
+    SearchableAttributes: []string{"title", "description"},
+    FilterableAttributes: []string{"category", "price"},
+    SortableAttributes:   []string{"price", "created_at"},
+  })
+import_large_datasets_2: |-
+  ndjsonFile, _ := os.ReadFile("products.ndjson")
+  client.Index("products").AddDocumentsNdjson(context.Background(), ndjsonFile, nil)
+import_large_datasets_3: |-
+  client.GetTasks(context.Background(), &meilisearch.TasksQuery{
+    IndexUIDS: []string{"products"},
+    Statuses: []meilisearch.TaskStatus{
+      meilisearch.TaskStatusEnqueued,
+      meilisearch.TaskStatusProcessing,
+    },
+  })
+indexing_getting_started_search_1: |-
+  client.Index("movies").Search(context.Background(), "wonder", &meilisearch.SearchRequest{})
+indexing_performance_stats_1: |-
+  client.Index("movies").GetStats(context.Background(), &meilisearch.StatsParams{
+    ShowInternalDatabaseSizes: true,
+    SizeFormat:                "human",
+  })
+jina_embedder_1: |-
+  client.Index("INDEX_NAME").UpdateSettings(context.Background(), &meilisearch.Settings{
+    Embedders: map[string]meilisearch.Embedder{
+      "jina": {
+        Source:           meilisearch.RestEmbedderSource,
+        APIKey:           "<JINA_API_KEY>",
+        Dimensions:       1024,
+        DocumentTemplate: "A product named '{{doc.name}}': {{doc.description}}",
+        URL:              "https://api.jina.ai/v1/embeddings",
+        Request: map[string]interface{}{
+          "model": "jina-embeddings-v5-text-small",
+          "input": []string{"{{text}}", "{{..}}"},
+        },
+        Response: map[string]interface{}{
+          "data": []interface{}{
+            map[string]interface{}{"embedding": "{{embedding}}"},
+            "{{..}}",
+          },
+        },
+      },
+    },
+  })
+manage_api_keys_1: |-
+  client.CreateKey(context.Background(), &meilisearch.Key{
+    Description: "Search-only key for products index",
+    Actions:     []string{"search"},
+    Indexes:     []string{"products"},
+    ExpiresAt:   time.Date(2030, time.December, 31, 0, 0, 0, 0, time.UTC),
+  })
+manage_api_keys_2: |-
+  client.CreateKey(context.Background(), &meilisearch.Key{
+    Description: "Documents admin for products and reviews",
+    Actions:     []string{"documents.add", "documents.get", "documents.delete"},
+    Indexes:     []string{"products", "reviews"},
+  })
+manage_api_keys_3: |-
+  client.CreateKey(context.Background(), &meilisearch.Key{
+    Description: "Rotating search key - Q1 2030",
+    Actions:     []string{"search"},
+    Indexes:     []string{"*"},
+    ExpiresAt:   time.Date(2030, time.April, 1, 0, 0, 0, 0, time.UTC),
+  })
+meilisearch_importer_1: |-
+  client.Index("products").GetStats(context.Background(), nil)
+meilisearch_importer_2: |-
+  client.Index("products").Search(context.Background(), "test", &meilisearch.SearchRequest{})
+migration_filterable_sortable_settings_1: |-
+  client.Index("INDEX_NAME").UpdateSettings(context.Background(), &meilisearch.Settings{
+    FilterableAttributes: []string{"category", "price", "status", "_geo"},
+    SortableAttributes:   []string{"price", "created_at", "_geo"},
+  })
+monitor_tasks_custom_metadata_1: |-
+  documents := []map[string]interface{}{
+    {"id": 1, "title": "Movie One"},
+    {"id": 2, "title": "Movie Two"},
+  }
+  client.Index("movies").AddDocuments(context.Background(), documents, &meilisearch.DocumentOptions{
+    TaskCustomMetadata: "batch-2026-03-daily-update",
+  })
+multilingual_dataset_guide_update_localized_attributes_1: |-
+  client.Index("INDEX_NAME").UpdateLocalizedAttributes(context.Background(), []*meilisearch.LocalizedAttributes{
+    {AttributePatterns: []string{"*_en"}, Locales: []string{"eng"}},
+    {AttributePatterns: []string{"*_de"}, Locales: []string{"deu"}},
+    {AttributePatterns: []string{"*_fr"}, Locales: []string{"fra"}},
+  })
+multiple_embedders_1: |-
+  client.Index("products").UpdateEmbedders(context.Background(), map[string]meilisearch.Embedder{
+    "text": {
+      Source: meilisearch.OpenaiEmbedderSource,
+      APIKey: "OPEN_AI_API_KEY",
+      Model:  "text-embedding-3-small",
+    },
+    "image": {
+      Source:     meilisearch.RestEmbedderSource,
+      URL:        "https://api.voyageai.com/v1/multimodalembeddings",
+      APIKey:     "VOYAGE_API_KEY",
+      Dimensions: 1024,
+      IndexingFragments: map[string]meilisearch.Fragment{
+        "poster": {Value: map[string]any{
+          "content": []map[string]any{
+            {"type": "image_url", "image_url": "{{doc.poster_url}}"},
+          },
+        }},
+      },
+      SearchFragments: map[string]meilisearch.Fragment{
+        "image": {Value: map[string]any{
+          "content": []map[string]any{
+            {"type": "image_url", "image_url": "{{media.image}}"},
+          },
+        }},
+      },
+      Request: map[string]interface{}{
+        "inputs": []string{"{{fragment}}", "{{..}}"},
+        "model":  "voyage-multimodal-3",
+      },
+      Response: map[string]interface{}{
+        "data": []interface{}{
+          map[string]interface{}{"embedding": "{{embedding}}"},
+          "{{..}}",
+        },
+      },
+    },
+  })
+multiple_embedders_3: |-
+  client.Index("products").Search(context.Background(), "comfortable running shoes", &meilisearch.SearchRequest{
+    Hybrid: &meilisearch.SearchRequestHybrid{
+      Embedder:      "text",
+      SemanticRatio: 0.5,
+    },
+  })
+multiple_embedders_4: |-
+  client.Index("products").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Media: map[string]any{
+      "image": "https://example.com/shoe.jpg",
+    },
+    Hybrid: &meilisearch.SearchRequestHybrid{
+      Embedder:      "image",
+      SemanticRatio: 1.0,
+    },
+  })
+performance_tuning_1: |-
+  client.Index("products").UpdateFilterableAttributes(context.Background(), &[]interface{}{
+    meilisearch.AttributeRule{
+      AttributePatterns: []string{"category", "brand"},
+      Features: meilisearch.AttributeFeatures{
+        FacetSearch: false,
+        Filter: meilisearch.FilterFeatures{
+          Equality:   true,
+          Comparison: false,
+        },
+      },
+    },
+    meilisearch.AttributeRule{
+      AttributePatterns: []string{"price"},
+      Features: meilisearch.AttributeFeatures{
+        FacetSearch: false,
+        Filter: meilisearch.FilterFeatures{
+          Equality:   false,
+          Comparison: true,
+        },
+      },
+    },
+  })
+performance_tuning_4: |-
+  client.Index("products").UpdateSearchCutoffMs(context.Background(), 500)
+personalization_search_1: |-
+  client.Index("INDEX_NAME").Search(context.Background(), "wireless keyboard", &meilisearch.SearchRequest{
+    Personalize: &meilisearch.SearchRequestPersonalize{
+      UserContext: "The user prefers compact mechanical keyboards from Keychron or Logitech, with a mid-range budget and quiet keys for remote work.",
+    },
+  })
+personalize_ecommerce_search_1: |-
+  client.Index("products").Search(context.Background(), "headphones", &meilisearch.SearchRequest{
+    Personalize: &meilisearch.SearchRequestPersonalize{
+      UserContext: "Frequently buys electronics. Prefers Samsung, Sony. Budget-conscious shopper. Recently searched for wireless earbuds, portable speakers.",
+    },
+  })
+phrase_search_1: |-
+  client.Index("movies").Search(context.Background(), "\"star wars\" \"empire strikes\"", &meilisearch.SearchRequest{})
+placeholder_search_1: |-
+  client.Index("movies").Search(context.Background(), "", &meilisearch.SearchRequest{})
+placeholder_search_2: |-
+  client.Index("movies").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Filter: "genres = Action",
+    Sort:   []string{"rating:desc"},
+  })
+placeholder_search_3: |-
+  client.Index("movies").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Facets: []string{"genres", "release_year"},
+  })
+placeholder_search_4: |-
+  client.Index("movies").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Limit:  20,
+    Offset: 40,
+  })
+ranking_score_1: |-
+  client.Index("movies").Search(context.Background(), "batman dark knight", &meilisearch.SearchRequest{
+    ShowRankingScore: true,
+  })
+ranking_score_2: |-
+  client.Index("movies").Search(context.Background(), "batman dark knight", &meilisearch.SearchRequest{
+    ShowRankingScore:        true,
+    ShowRankingScoreDetails: true,
+  })
+recommendations_1: |-
+  client.Index("movies").UpdateEmbedders(context.Background(), map[string]meilisearch.Embedder{
+    "movies-text": {
+      Source:           meilisearch.OpenaiEmbedderSource,
+      APIKey:           "OPENAI_API_KEY",
+      Model:            "text-embedding-3-small",
+      DocumentTemplate: "A movie titled {{doc.title}} whose plot is: {{doc.overview}}",
+    },
+  })
+recommendations_2: |-
+  client.Index("movies").Search(context.Background(), "batman", &meilisearch.SearchRequest{
+    Hybrid: &meilisearch.SearchRequestHybrid{
+      SemanticRatio: 0.5,
+      Embedder:      "movies-text",
+    },
+  })
+recommendations_3: |-
+  var result meilisearch.SimilarDocumentResult
+  client.Index("movies").SearchSimilarDocuments(context.Background(), &meilisearch.SimilarDocumentQuery{
+    Id:       192,
+    Embedder: "movies-text",
+  }, &result)
+render_template_guide_1: |-
+  client.RenderTemplate(context.Background(), &meilisearch.RenderTemplateParams{
+    Template: meilisearch.Template{
+      Kind:   meilisearch.InlineDocumentTemplate,
+      Inline: "A movie called {{doc.title}} whose description starts with: {{doc.overview|truncatewords:10}}",
+    },
+    Input: &meilisearch.TempelateInput{
+      Kind:     meilisearch.IndexDocument,
+      IndexUID: meilisearch.StringPtr("movies"),
+      ID:       meilisearch.StringPtr("2"),
+    },
+  })
+render_template_guide_2: |-
+  client.RenderTemplate(context.Background(), &meilisearch.RenderTemplateParams{
+    Template: meilisearch.Template{
+      Kind:     meilisearch.DocumentTemplate,
+      IndexUID: meilisearch.StringPtr("movies"),
+      Embedder: meilisearch.StringPtr("OpenAI"),
+    },
+    Input: &meilisearch.TempelateInput{
+      Kind: meilisearch.InlineDocument,
+      Inline: map[string]any{
+        "id":       "some new docid",
+        "title":    "My New Movie",
+        "overview": "A nice overview for my new movie",
+      },
+    },
+  })
+render_template_guide_3: |-
+  client.RenderTemplate(context.Background(), &meilisearch.RenderTemplateParams{
+    Template: meilisearch.Template{
+      Kind:   meilisearch.InlineDocumentTemplate,
+      Inline: "A buggy template that refers to an unavailable field: {{doc.doesnotexist}}",
+    },
+    Input: &meilisearch.TempelateInput{
+      Kind:     meilisearch.IndexDocument,
+      IndexUID: meilisearch.StringPtr("movies"),
+      ID:       meilisearch.StringPtr("2"),
+    },
+  })
+search_and_filter_together_1: |-
+  client.Index("products").UpdateSettings(context.Background(), &meilisearch.Settings{
+    FilterableAttributes: []string{"category", "brand", "price"},
+    SortableAttributes:   []string{"price"},
+  })
+search_parameter_guide_vector_1: |-
+  client.Index("INDEX_NAME").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Vector: []float32{0, 1, 2},
+    Hybrid: &meilisearch.SearchRequestHybrid{
+      Embedder: "EMBEDDER_NAME",
+    },
+  })
+search_rules_guide_boost_1: |-
+  startTime, _ := time.Parse(time.RFC3339, "2026-06-01T00:00:00Z")
+  endTime, _ := time.Parse(time.RFC3339, "2026-06-30T23:59:59Z")
+  client.UpdateSearchRule(context.Background(), "summer-sale", &meilisearch.SearchRulesRequest{
+    Description: "Boost the products on sale during the summer sale",
+    Active:      meilisearch.BoolPtr(true),
+    Conditions: &meilisearch.Conditions{
+      Time: &meilisearch.TimeCondition{
+        Start: &startTime,
+        End:   &endTime,
+      },
+    },
+    Actions: &meilisearch.Actions{
+      Scale: []meilisearch.Scale{
+        {
+          IndexUid: "products",
+          Filter:   "on_sale = true",
+          Weight:   1.5,
+        },
+      },
+    },
+  })
+search_rules_guide_create_rule_1: |-
+  client.UpdateSearchRule(context.Background(), "invoice-help", &meilisearch.SearchRulesRequest{
+    Description: "Promote billing help for invoice searches",
+    Precedence:  meilisearch.IntPtr(0),
+    Active:      meilisearch.BoolPtr(true),
+    Conditions: &meilisearch.Conditions{
+      Query: &meilisearch.QueryCondition{
+        Words: "invoice",
+      },
+    },
+    Actions: &meilisearch.Actions{
+      Pin: []meilisearch.Pin{
+        {
+          IndexUid: "support",
+          ID:       "billing-workspace-overview",
+          Position: 0,
+        },
+      },
+    },
+  })
+search_rules_guide_deboost_1: |-
+  client.UpdateSearchRule(context.Background(), "out-of-stock-last", &meilisearch.SearchRulesRequest{
+    Description: "Show the out-of-stock products after the others",
+    Active:      meilisearch.BoolPtr(true),
+    Actions: &meilisearch.Actions{
+      Scale: []meilisearch.Scale{
+        {
+          IndexUid: "products",
+          Filter:   "stock = 0",
+          Weight:   0.5,
+        },
+      },
+    },
+  })
+search_rules_guide_enable_1: |-
+  client.ExperimentalFeatures().SetDynamicSearchRules(true).Update(context.Background())
+search_rules_guide_get_rule_1: |-
+  client.GetSearchRule(context.Background(), "invoice-help")
+search_rules_guide_hide_1: |-
+  client.UpdateSearchRule(context.Background(), "hide-discontinued", &meilisearch.SearchRulesRequest{
+    Description: "Keep the discontinued products out of the results",
+    Active:      meilisearch.BoolPtr(true),
+    Actions: &meilisearch.Actions{
+      Scale: []meilisearch.Scale{
+        {
+          IndexUid: "products",
+          Filter:   "status = Discontinued",
+          Weight:   0,
+        },
+      },
+    },
+  })
+search_rules_guide_list_1: |-
+  client.ListSearchRules(context.Background(), &meilisearch.SearchRulesParams{
+    Offset: 0,
+    Limit:  20,
+    Filter: &meilisearch.SearchRulesFilter{
+      Query:  "summer",
+      Active: meilisearch.BoolPtr(true),
+    },
+  })
+search_rules_guide_pause_1: |-
+  client.UpdateSearchRule(context.Background(), "summer-sale", &meilisearch.SearchRulesRequest{
+    Active: meilisearch.BoolPtr(false),
+  })
+search_rules_guide_pin_multiple_1: |-
+  client.UpdateSearchRule(context.Background(), "coffee-top-picks", &meilisearch.SearchRulesRequest{
+    Description: "Show our two coffee picks first for coffee searches",
+    Active:      meilisearch.BoolPtr(true),
+    Conditions: &meilisearch.Conditions{
+      Query: &meilisearch.QueryCondition{
+        Words: "coffee",
+      },
+    },
+    Actions: &meilisearch.Actions{
+      Pin: []meilisearch.Pin{
+        {
+          IndexUid: "products",
+          ID:       "5",
+          Position: 0,
+        },
+        {
+          IndexUid: "products",
+          ID:       "3",
+          Position: 1,
+        },
+      },
+    },
+  })
+search_rules_guide_search_1: |-
+  client.Index("support").Search(context.Background(), "invoice settings", &meilisearch.SearchRequest{})
+search_with_different_filters_1: |-
+  client.MultiSearch(context.Background(), &meilisearch.MultiSearchRequest{
+    Queries: []*meilisearch.SearchRequest{
+      {
+        IndexUID: "products",
+        Query:    "keyboard",
+        Filter:   "category = electronics AND in_stock = true",
+        Sort:     []string{"price:asc"},
+        Limit:    5,
+      },
+      {
+        IndexUID: "articles",
+        Query:    "keyboard",
+        Filter:   "published_at > 1704067200",
+        Limit:    3,
+      },
+      {
+        IndexUID: "users",
+        Query:    "keyboard",
+        Limit:    3,
+      },
+    },
+  })
+search_with_different_filters_2: |-
+  client.MultiSearch(context.Background(), &meilisearch.MultiSearchRequest{
+    Federation: &meilisearch.MultiSearchFederation{},
+    Queries: []*meilisearch.SearchRequest{
+      {
+        IndexUID: "products",
+        Query:    "keyboard",
+        Filter:   "category = electronics",
+      },
+      {
+        IndexUID: "articles",
+        Query:    "keyboard",
+        Filter:   "published_at > 1704067200",
+      },
+    },
+  })
+search_with_different_filters_3: |-
+  client.Index("products").UpdateSettings(context.Background(), &meilisearch.Settings{
+    FilterableAttributes: []string{"category", "price", "in_stock"},
+    SortableAttributes:   []string{"price"},
+  })
+search_with_different_filters_4: |-
+  client.Index("articles").UpdateSettings(context.Background(), &meilisearch.Settings{
+    FilterableAttributes: []string{"published_at", "topic"},
+  })
+search_with_snippets_1: |-
+  client.Index("movies").Search(context.Background(), "american hero", &meilisearch.SearchRequest{
+    AttributesToHighlight: []string{"title", "overview"},
+  })
+search_with_snippets_2: |-
+  client.Index("movies").Search(context.Background(), "american hero", &meilisearch.SearchRequest{
+    AttributesToHighlight: []string{"title", "overview"},
+    HighlightPreTag:       "<mark>",
+    HighlightPostTag:      "</mark>",
+  })
+search_with_snippets_3: |-
+  client.Index("movies").Search(context.Background(), "romance", &meilisearch.SearchRequest{
+    AttributesToCrop: []string{"overview"},
+    CropLength:       20,
+  })
+search_with_snippets_4: |-
+  client.Index("movies").Search(context.Background(), "adventure", &meilisearch.SearchRequest{
+    AttributesToCrop: []string{"overview:30", "tagline:10"},
+  })
+search_with_snippets_5: |-
+  client.Index("movies").Search(context.Background(), "space adventure", &meilisearch.SearchRequest{
+    AttributesToHighlight: []string{"title", "overview"},
+    AttributesToCrop:      []string{"overview"},
+    CropLength:            30,
+    HighlightPreTag:       "<mark>",
+    HighlightPostTag:      "</mark>",
+  })
+sharding_add_remote_1: |-
+  client.UpdateNetwork(context.Background(), &meilisearch.UpdateNetworkRequest{
+    Remotes: meilisearch.NewOpt(map[string]meilisearch.Opt[meilisearch.UpdateRemote]{
+      "ms-03": meilisearch.NewOpt(meilisearch.UpdateRemote{
+        URL:          meilisearch.String("http://ms-03.example.com:7703"),
+        SearchAPIKey: meilisearch.String("SEARCH_KEY_03"),
+        WriteAPIKey:  meilisearch.String("WRITE_KEY_03"),
+      }),
+    }),
+    Shards: meilisearch.NewOpt(map[string]meilisearch.Opt[meilisearch.UpdateRemoteShard]{
+      "shard-a": meilisearch.NewOpt(meilisearch.UpdateRemoteShard{
+        AddRemotes: meilisearch.NewOpt([]string{"ms-03"}),
+      }),
+    }),
+  })
+sharding_remove_remote_1: |-
+  client.UpdateNetwork(context.Background(), &meilisearch.UpdateNetworkRequest{
+    Shards: meilisearch.NewOpt(map[string]meilisearch.Opt[meilisearch.UpdateRemoteShard]{
+      "shard-a": meilisearch.NewOpt(meilisearch.UpdateRemoteShard{
+        RemoveRemotes: meilisearch.NewOpt([]string{"ms-03"}),
+      }),
+    }),
+  })
+sharding_replication_shards_1: |-
+  client.UpdateNetwork(context.Background(), &meilisearch.UpdateNetworkRequest{
+    Shards: meilisearch.NewOpt(map[string]meilisearch.Opt[meilisearch.UpdateRemoteShard]{
+      "shard-a": meilisearch.NewOpt(meilisearch.UpdateRemoteShard{
+        Remotes: meilisearch.NewOpt([]string{"ms-00", "ms-01"}),
+      }),
+      "shard-b": meilisearch.NewOpt(meilisearch.UpdateRemoteShard{
+        Remotes: meilisearch.NewOpt([]string{"ms-01", "ms-02"}),
+      }),
+      "shard-c": meilisearch.NewOpt(meilisearch.UpdateRemoteShard{
+        Remotes: meilisearch.NewOpt([]string{"ms-02", "ms-00"}),
+      }),
+    }),
+  })
+sharding_search_by_shard_1: |-
+  client.Index("movies").Search(context.Background(), "batman", &meilisearch.SearchRequest{
+    Filter: "_shard = \"shard-a\"",
+  })
+sharding_setup_network_1: |-
+  client.UpdateNetwork(context.Background(), &meilisearch.UpdateNetworkRequest{
+    Leader: meilisearch.String("ms-00"),
+    Self:   meilisearch.String("ms-00"),
+    Remotes: meilisearch.NewOpt(map[string]meilisearch.Opt[meilisearch.UpdateRemote]{
+      "ms-00": meilisearch.NewOpt(meilisearch.UpdateRemote{
+        URL:          meilisearch.String("http://ms-00.example.com:7700"),
+        SearchAPIKey: meilisearch.String("SEARCH_KEY_00"),
+        WriteAPIKey:  meilisearch.String("WRITE_KEY_00"),
+      }),
+      "ms-01": meilisearch.NewOpt(meilisearch.UpdateRemote{
+        URL:          meilisearch.String("http://ms-01.example.com:7701"),
+        SearchAPIKey: meilisearch.String("SEARCH_KEY_01"),
+        WriteAPIKey:  meilisearch.String("WRITE_KEY_01"),
+      }),
+      "ms-02": meilisearch.NewOpt(meilisearch.UpdateRemote{
+        URL:          meilisearch.String("http://ms-02.example.com:7702"),
+        SearchAPIKey: meilisearch.String("SEARCH_KEY_02"),
+        WriteAPIKey:  meilisearch.String("WRITE_KEY_02"),
+      }),
+    }),
+    Shards: meilisearch.NewOpt(map[string]meilisearch.Opt[meilisearch.UpdateRemoteShard]{
+      "shard-a": meilisearch.NewOpt(meilisearch.UpdateRemoteShard{
+        Remotes: meilisearch.NewOpt([]string{"ms-00"}),
+      }),
+      "shard-b": meilisearch.NewOpt(meilisearch.UpdateRemoteShard{
+        Remotes: meilisearch.NewOpt([]string{"ms-01"}),
+      }),
+      "shard-c": meilisearch.NewOpt(meilisearch.UpdateRemoteShard{
+        Remotes: meilisearch.NewOpt([]string{"ms-02"}),
+      }),
+    }),
+  })
+sharding_update_shards_1: |-
+  client.UpdateNetwork(context.Background(), &meilisearch.UpdateNetworkRequest{
+    Shards: meilisearch.NewOpt(map[string]meilisearch.Opt[meilisearch.UpdateRemoteShard]{
+      "shard-a": meilisearch.NewOpt(meilisearch.UpdateRemoteShard{
+        Remotes: meilisearch.NewOpt([]string{"ms-00", "ms-01", "ms-03"}),
+      }),
+      "shard-b": meilisearch.NewOpt(meilisearch.UpdateRemoteShard{
+        Remotes: meilisearch.NewOpt([]string{"ms-01", "ms-02"}),
+      }),
+      "shard-c": meilisearch.NewOpt(meilisearch.UpdateRemoteShard{
+        Remotes: meilisearch.NewOpt([]string{"ms-02", "ms-03"}),
+      }),
+    }),
+  })
+sort_by_geo_point_1: |-
+  client.Index("restaurants").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Filter: "_geoRadius(45.472735, 9.184019, 5000)",
+    Sort:   []string{"_geoPoint(45.472735, 9.184019):asc"},
+  })
+tenant_token_guide_search_no_sdk_1: |-
+  client := meilisearch.New("MEILISEARCH_URL", meilisearch.WithAPIKey("TENANT_TOKEN"))
+  client.Index("patient_medical_records").Search(context.Background(), "", &meilisearch.SearchRequest{})
+twelvelabs_embedder_1: |-
+  client.Index("INDEX_NAME").UpdateSettings(context.Background(), &meilisearch.Settings{
+    Embedders: map[string]meilisearch.Embedder{
+      "marengo": {
+        Source: meilisearch.RestEmbedderSource,
+        URL:    "https://api.twelvelabs.io/v1.3/embed-v2",
+        Headers: map[string]string{
+          "x-api-key": "<TWELVELABS_API_KEY>",
+        },
+        Dimensions: 512,
+        IndexingFragments: map[string]meilisearch.Fragment{
+          "text": {Value: map[string]any{
+            "input_text": "A product named {{doc.name}}: {{doc.description}}",
+          }},
+          "image": {Value: map[string]any{
+            "media_sources": []map[string]any{
+              {"media_type": "image", "url": "{{doc.image_url}}"},
+            },
+          }},
+        },
+        SearchFragments: map[string]meilisearch.Fragment{
+          "text": {Value: map[string]any{
+            "input_text": "{{q}}",
+          }},
+          "image": {Value: map[string]any{
+            "media_sources": []map[string]any{
+              {"media_type": "image", "base64_string": "{{media.image.data}}"},
+            },
+          }},
+          "text_and_image": {Value: map[string]any{
+            "input_text": "{{media.composed.text}}",
+            "media_sources": []map[string]any{
+              {"media_type": "image", "base64_string": "{{media.composed.image}}"},
+            },
+          }},
+        },
+        Request: map[string]interface{}{
+          "input_type":  "multi_input",
+          "model_name":  "marengo3.5",
+          "multi_input": "{{fragment}}",
+        },
+        Response: map[string]interface{}{
+          "data": []interface{}{
+            map[string]interface{}{"embedding": "{{embedding}}"},
+          },
+        },
+      },
+    },
+  })
+update_chat_settings_1: |-
+  client.Index("INDEX_NAME").UpdateSettings(context.Background(), &meilisearch.Settings{
+    Chat: &meilisearch.Chat{
+      Description:              "An index of movies.",
+      DocumentTemplate:         "A movie titled '{{doc.title}}' released in {{ doc.release_date }}",
+      DocumentTemplateMaxBytes: 400,
+    },
+  })
+update_embedders_1: |-
+  client.Index("INDEX_NAME").UpdateEmbedders(context.Background(), map[string]meilisearch.Embedder{
+    "default": {
+      Source:           meilisearch.OpenaiEmbedderSource,
+      APIKey:           "OPEN_AI_API_KEY",
+      Model:            "text-embedding-3-small",
+      DocumentTemplate: "A document titled '{{doc.title}}' whose description starts with {{doc.overview|truncatewords: 20}}",
+    },
+  })
+update_embedders_distribution_1: |-
+  client.Index("INDEX_NAME").UpdateSettings(context.Background(), &meilisearch.Settings{
+    Embedders: map[string]meilisearch.Embedder{
+      "default": {
+        Source: meilisearch.OpenaiEmbedderSource,
+        Model:  "text-embedding-3-small",
+        Distribution: &meilisearch.Distribution{
+          Mean:  0.7,
+          Sigma: 0.3,
+        },
+      },
+    },
+  })
+update_experimental_features_chat_completions_1: |-
+  client.ExperimentalFeatures().SetChatCompletions(true).Update(context.Background())
+update_experimental_features_composite_embedders_1: |-
+  client.ExperimentalFeatures().SetCompositeEmbedders(true).Update(context.Background())
+update_experimental_features_contains_1: |-
+  client.ExperimentalFeatures().SetContainsFilter(true).Update(context.Background())
+update_experimental_features_edit_documents_by_function_1: |-
+  client.ExperimentalFeatures().SetEditDocumentsByFunction(true).Update(context.Background())
+update_experimental_features_foreign_keys_1: |-
+  client.ExperimentalFeatures().SetForeignKeys(true).Update(context.Background())
+update_experimental_features_multimodal_1: |-
+  client.ExperimentalFeatures().SetMultiModal(true).Update(context.Background())
+update_experimental_features_network_1: |-
+  client.ExperimentalFeatures().SetNetwork(true).Update(context.Background())
+update_faceting_settings_max_values_per_facet_1: |-
+  client.Index("books").UpdateFaceting(context.Background(), &meilisearch.Faceting{
+    MaxValuesPerFacet: 20,
+  })
+updating_guide_check_version_new_authorization_header: |-
+  client := meilisearch.New("http://<your-domain-name>", meilisearch.WithAPIKey("API_KEY"))
+  client.Version(context.Background())
+updating_guide_create_dump: |-
+  client := meilisearch.New("http://<your-domain-name>", meilisearch.WithAPIKey("API_KEY"))
+  client.CreateDump(context.Background())
+use_geojson_format_1: |-
+  client.Index("neighborhoods").Search(context.Background(), "", &meilisearch.SearchRequest{
+    Filter: "_geoRadius(45.4700, 9.1880, 1000)",
+  })
+use_matching_strategy_1: |-
+  client.Index("movies").Search(context.Background(), "batman dark knight", &meilisearch.SearchRequest{
+    MatchingStrategy: meilisearch.Last,
+  })
+use_matching_strategy_2: |-
+  client.Index("movies").Search(context.Background(), "batman dark knight", &meilisearch.SearchRequest{
+    MatchingStrategy: meilisearch.All,
+  })
+use_matching_strategy_3: |-
+  client.Index("movies").Search(context.Background(), "the dark knight rises", &meilisearch.SearchRequest{
+    MatchingStrategy: meilisearch.Frequency,
+  })
+user_provided_embeddings_settings_1: |-
+  client.Index("INDEX_NAME").UpdateSettings(context.Background(), &meilisearch.Settings{
+    Embedders: map[string]meilisearch.Embedder{
+      "EMBEDDER_NAME": {
+        Source:     meilisearch.UserProvidedEmbedderSource,
+        Dimensions: MODEL_DIMENSIONS,
+      },
+    },
+  })
+voyage_embedder_1: |-
+  client.Index("INDEX_NAME").UpdateSettings(context.Background(), &meilisearch.Settings{
+    Embedders: map[string]meilisearch.Embedder{
+      "voyage": {
+        Source:           meilisearch.RestEmbedderSource,
+        APIKey:           "<VOYAGE_API_KEY>",
+        DocumentTemplate: "A product named '{{doc.name}}': {{doc.description}}",
+        URL:              "https://api.voyageai.com/v1/embeddings",
+        Request: map[string]interface{}{
+          "model": "voyage-4-lite",
+          "input": []string{"{{text}}", "{{..}}"},
+        },
+        Response: map[string]interface{}{
+          "data": []interface{}{
+            map[string]interface{}{"embedding": "{{embedding}}"},
+            "{{..}}",
+          },
+        },
+      },
+    },
+  })
