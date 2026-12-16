@@ -220,7 +220,7 @@ update_settings_1: |-
       "logan":     []string{"wolverine"},
     },
     TypoTolerance: &meilisearch.TypoTolerance{
-      MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+      MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
         OneTypo:  8,
         TwoTypos: 10,
       },
@@ -335,7 +335,7 @@ get_typo_tolerance_1: |-
   client.Index("books").GetTypoTolerance(context.Background())
 update_typo_tolerance_1: |-
   client.Index("books").UpdateTypoTolerance(context.Background(), &meilisearch.TypoTolerance{
-    MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+    MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
       OneTypo: 4,
       TwoTypos: 10,
     },
@@ -406,7 +406,7 @@ filtering_guide_nested_1: |-
   })
 typo_tolerance_guide_1: |-
   client.Index("movies").UpdateTypoTolerance(context.Background(), &meilisearch.TypoTolerance{
-    Enabled: false,
+    Enabled: meilisearch.BoolPtr(false),
   })
 typo_tolerance_guide_2: |-
   client.Index("movies").UpdateTypoTolerance(context.Background(), &meilisearch.TypoTolerance{
@@ -418,10 +418,14 @@ typo_tolerance_guide_3: |-
   })
 typo_tolerance_guide_4: |-
   client.Index("movies").UpdateTypoTolerance(context.Background(), &meilisearch.TypoTolerance{
-    MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+    MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
       OneTypo: 4,
       TwoTypos: 10,
     },
+  })
+typo_tolerance_guide_5: |-
+  client.Index("products").UpdateTypoTolerance(context.Background(), &meilisearch.TypoTolerance{
+    DisableOnNumbers: meilisearch.BoolPtr(true),
   })
 add_movies_json_1: |-
   import (
@@ -733,8 +737,8 @@ webhooks_post_1: |-
   })
 webhooks_patch_1: |-
   client.UpdateWebhook(context.Background(), "WEBHOOK_UUID", &meilisearch.UpdateWebhookRequest{
-    Headers: map[string]string{
-      "referer": "",
+    Headers: map[string]*string{
+      "referer": nil,
     },
   })
 webhooks_delete_1: |-
@@ -888,6 +892,12 @@ analytics_search_with_metadata_1: |-
   client.Index("movies").Search(context.Background(), "action hero", &meilisearch.SearchRequest{
     IncludeMetadata: true,
   })
+chats_api_summarization_settings_1: |-
+  client.UpdateChatWorkspace(context.Background(), "WORKSPACE_NAME", &meilisearch.ChatWorkspaceSettings{
+    Prompts: &meilisearch.ChatWorkspaceSettingsPrompts{
+      System: "You are a search assistant. When the user asks a question, provide a single concise answer based only on the search results. Keep your response to 2-3 sentences maximum. Do not ask follow-up questions. Do not use your general knowledge. If the search results do not contain enough information, say so briefly.",
+    },
+  })
 async_guide_filter_by_statuses_2: |-
   client.GetTasks(context.Background(), &meilisearch.TasksQuery{
     Statuses: []meilisearch.TaskStatus{
@@ -919,6 +929,12 @@ basic_security_tutorial_admin_1: |-
 basic_security_tutorial_search_1: |-
   client := meilisearch.New("MEILISEARCH_URL", meilisearch.WithAPIKey("DEFAULT_SEARCH_API_KEY"))
   client.Index("medical_records").Search(context.Background(), "appointments", &meilisearch.SearchRequest{})
+binary_quantization_1: |-
+  client.Index("products").UpdateEmbedders(context.Background(), map[string]meilisearch.Embedder{
+    "default": {
+      BinaryQuantized: true,
+    },
+  })
 binary_quantization_2: |-
   client.Index("products").UpdateEmbedders(context.Background(), map[string]meilisearch.Embedder{
     "default": {
@@ -1005,6 +1021,18 @@ chat_create_key_1: |-
   })
 chat_get_settings_1: |-
   client.GetChatWorkspaceSettings(context.Background(), "WORKSPACE_NAME")
+chat_patch_settings_1: |-
+  client.UpdateChatWorkspace(context.Background(), "WORKSPACE_NAME", &meilisearch.ChatWorkspaceSettings{
+    ApiKey: "your-valid-api-key",
+  })
+chat_patch_settings_prompts_1: |-
+  client.UpdateChatWorkspace(context.Background(), "WORKSPACE_NAME", &meilisearch.ChatWorkspaceSettings{
+    Prompts: &meilisearch.ChatWorkspaceSettingsPrompts{
+      SearchDescription:   "Search the outdoor gear catalog whenever the user asks about products, prices, availability, or specifications. Do not use it for generic small talk.",
+      SearchQParam:        "A short natural-language query capturing the user intent. Rewrite long questions into 3 to 8 keywords. Preserve product names and brand names verbatim.",
+      SearchIndexUidParam: "Choose between: \"products\" for physical gear, accessories, and apparel; \"guides\" for how-to articles and buying guides; \"reviews\" for customer reviews and ratings. Use \"products\" by default.",
+    },
+  })
 chats_api_streaming_completion_1: |-
   stream, err := client.ChatCompletionStream(context.Background(), "WORKSPACE_NAME", &meilisearch.ChatCompletionQuery{
     Model:  "PROVIDER_MODEL_UID",
@@ -1027,6 +1055,14 @@ chats_api_streaming_completion_1: |-
       fmt.Print(*chunk.Choices[0].Delta.Content)
     }
   }
+chats_api_workspace_settings_1: |-
+  client.UpdateChatWorkspace(context.Background(), "WORKSPACE_NAME", &meilisearch.ChatWorkspaceSettings{
+    Source: meilisearch.OpenaiChatSource,
+    ApiKey: "PROVIDER_API_KEY",
+    Prompts: &meilisearch.ChatWorkspaceSettingsPrompts{
+      System: "You are a helpful assistant. Answer questions based only on the provided context.",
+    },
+  })
 cloudflare_embedder_1: |-
   client.Index("INDEX_NAME").UpdateSettings(context.Background(), &meilisearch.Settings{
     Embedders: map[string]meilisearch.Embedder{
@@ -1122,7 +1158,7 @@ combine_text_and_image_search_2: |-
         Query:    "comfortable running shoes",
         Hybrid: &meilisearch.SearchRequestHybrid{
           Embedder:      "text",
-          SemanticRatio: 0.8,
+          SemanticRatio: meilisearch.FloatPtr(0.8),
         },
       },
       {
@@ -1132,7 +1168,7 @@ combine_text_and_image_search_2: |-
         },
         Hybrid: &meilisearch.SearchRequestHybrid{
           Embedder:      "image",
-          SemanticRatio: 1.0,
+          SemanticRatio: meilisearch.FloatPtr(1.0),
         },
       },
     },
@@ -1146,7 +1182,7 @@ combine_text_and_image_search_3: |-
         Query:    "comfortable running shoes",
         Hybrid: &meilisearch.SearchRequestHybrid{
           Embedder:      "text",
-          SemanticRatio: 0.8,
+          SemanticRatio: meilisearch.FloatPtr(0.8),
         },
         FederationOptions: &meilisearch.SearchFederationOptions{Weight: 1.0},
       },
@@ -1157,7 +1193,42 @@ combine_text_and_image_search_3: |-
         },
         Hybrid: &meilisearch.SearchRequestHybrid{
           Embedder:      "image",
-          SemanticRatio: 1.0,
+          SemanticRatio: meilisearch.FloatPtr(1.0),
+        },
+        FederationOptions: &meilisearch.SearchFederationOptions{Weight: 0.5},
+      },
+    },
+  })
+combine_text_and_image_search_4: |-
+  client.MultiSearch(context.Background(), &meilisearch.MultiSearchRequest{
+    Federation: &meilisearch.MultiSearchFederation{},
+    Queries: []*meilisearch.SearchRequest{
+      {
+        IndexUID: "products",
+        Query:    "red running shoes",
+        Hybrid: &meilisearch.SearchRequestHybrid{
+          Embedder:      "text",
+          SemanticRatio: meilisearch.FloatPtr(0.0),
+        },
+        FederationOptions: &meilisearch.SearchFederationOptions{Weight: 1.0},
+      },
+      {
+        IndexUID: "products",
+        Query:    "red running shoes",
+        Hybrid: &meilisearch.SearchRequestHybrid{
+          Embedder:      "text",
+          SemanticRatio: meilisearch.FloatPtr(1.0),
+        },
+        FederationOptions: &meilisearch.SearchFederationOptions{Weight: 0.8},
+      },
+      {
+        IndexUID: "products",
+        Media: map[string]any{
+          "image": "https://example.com/red-sneaker.jpg",
+        },
+        Hybrid: &meilisearch.SearchRequestHybrid{
+          Embedder:      "image",
+          SemanticRatio: meilisearch.FloatPtr(1.0),
         },
         FederationOptions: &meilisearch.SearchFederationOptions{Weight: 0.5},
       },
@@ -1172,7 +1243,7 @@ combine_text_and_image_search_5: |-
         Query:    "summer dress",
         Hybrid: &meilisearch.SearchRequestHybrid{
           Embedder:      "text",
-          SemanticRatio: 0.7,
+          SemanticRatio: meilisearch.FloatPtr(0.7),
         },
         FederationOptions: &meilisearch.SearchFederationOptions{Weight: 1.0},
       },
@@ -1183,7 +1254,7 @@ combine_text_and_image_search_5: |-
         },
         Hybrid: &meilisearch.SearchRequestHybrid{
           Embedder:      "image",
-          SemanticRatio: 1.0,
+          SemanticRatio: meilisearch.FloatPtr(1.0),
         },
         FederationOptions: &meilisearch.SearchFederationOptions{Weight: 0.6},
       },
@@ -1217,7 +1288,7 @@ composite_embedders_1: |-
 composite_embedders_2: |-
   client.Index("movies").Search(context.Background(), "feel-good adventure movie", &meilisearch.SearchRequest{
     Hybrid: &meilisearch.SearchRequestHybrid{
-      SemanticRatio: 0.7,
+      SemanticRatio: meilisearch.FloatPtr(0.7),
       Embedder:      "hybrid",
     },
   })
@@ -1543,6 +1614,12 @@ handle_large_facet_cardinality_4: |-
     Q:          "running shoes",
     Filter:     "price < 200",
   })
+handle_large_facet_cardinality_5: |-
+  client.Index("products").UpdateFaceting(context.Background(), &meilisearch.Faceting{
+    SortFacetValuesBy: map[string]meilisearch.SortFacetType{
+      "brand": meilisearch.SortFacetTypeCount,
+    },
+  })
 highlight_search_results_1: |-
   client.Index("movies").Search(context.Background(), "knight", &meilisearch.SearchRequest{
     AttributesToHighlight: []string{"title", "overview"},
@@ -1790,11 +1867,46 @@ multiple_embedders_1: |-
       },
     },
   })
+multiple_embedders_2: |-
+  client.MultiSearch(context.Background(), &meilisearch.MultiSearchRequest{
+    Federation: &meilisearch.MultiSearchFederation{},
+    Queries: []*meilisearch.SearchRequest{
+      {
+        IndexUID: "products",
+        Query:    "running shoes",
+        Hybrid: &meilisearch.SearchRequestHybrid{
+          Embedder:      "text",
+          SemanticRatio: meilisearch.FloatPtr(0.0),
+        },
+        FederationOptions: &meilisearch.SearchFederationOptions{Weight: 1.0},
+      },
+      {
+        IndexUID: "products",
+        Query:    "running shoes",
+        Hybrid: &meilisearch.SearchRequestHybrid{
+          Embedder:      "text",
+          SemanticRatio: meilisearch.FloatPtr(1.0),
+        },
+        FederationOptions: &meilisearch.SearchFederationOptions{Weight: 0.8},
+      },
+      {
+        IndexUID: "products",
+        Media: map[string]any{
+          "image": "https://example.com/shoe.jpg",
+        },
+        Hybrid: &meilisearch.SearchRequestHybrid{
+          Embedder:      "image",
+          SemanticRatio: meilisearch.FloatPtr(1.0),
+        },
+        FederationOptions: &meilisearch.SearchFederationOptions{Weight: 0.5},
+      },
+    },
+  })
 multiple_embedders_3: |-
   client.Index("products").Search(context.Background(), "comfortable running shoes", &meilisearch.SearchRequest{
     Hybrid: &meilisearch.SearchRequestHybrid{
       Embedder:      "text",
-      SemanticRatio: 0.5,
+      SemanticRatio: meilisearch.FloatPtr(0.5),
     },
   })
 multiple_embedders_4: |-
@@ -1804,7 +1916,7 @@ multiple_embedders_4: |-
     },
     Hybrid: &meilisearch.SearchRequestHybrid{
       Embedder:      "image",
-      SemanticRatio: 1.0,
+      SemanticRatio: meilisearch.FloatPtr(1.0),
     },
   })
 performance_tuning_1: |-
@@ -1829,6 +1941,17 @@ performance_tuning_1: |-
         },
       },
     },
+  })
+performance_tuning_2: |-
+  client.Index("products").UpdateTypoTolerance(context.Background(), &meilisearch.TypoTolerance{
+    MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
+      OneTypo:  6,
+      TwoTypos: 12,
+    },
+  })
+performance_tuning_3: |-
+  client.Index("products").UpdateTypoTolerance(context.Background(), &meilisearch.TypoTolerance{
+    DisableOnAttributes: []string{"sku", "product_code"},
   })
 performance_tuning_4: |-
   client.Index("products").UpdateSearchCutoffMs(context.Background(), 500)
@@ -1883,7 +2006,7 @@ recommendations_1: |-
 recommendations_2: |-
   client.Index("movies").Search(context.Background(), "batman", &meilisearch.SearchRequest{
     Hybrid: &meilisearch.SearchRequestHybrid{
-      SemanticRatio: 0.5,
+      SemanticRatio: meilisearch.FloatPtr(0.5),
       Embedder:      "movies-text",
     },
   })
@@ -2310,6 +2433,12 @@ update_embedders_distribution_1: |-
   })
 update_experimental_features_chat_completions_1: |-
   client.ExperimentalFeatures().SetChatCompletions(true).Update(context.Background())
+configure_guardrails_system_prompt_1: |-
+  client.UpdateChatWorkspace(context.Background(), "WORKSPACE_NAME", &meilisearch.ChatWorkspaceSettings{
+    Prompts: &meilisearch.ChatWorkspaceSettingsPrompts{
+      System: "Your system prompt goes here.",
+    },
+  })
 update_experimental_features_composite_embedders_1: |-
   client.ExperimentalFeatures().SetCompositeEmbedders(true).Update(context.Background())
 update_experimental_features_contains_1: |-
