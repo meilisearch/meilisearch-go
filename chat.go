@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strconv"
 )
 
@@ -17,7 +18,7 @@ func (m *meilisearch) ChatCompletionStream(ctx context.Context, workspace string
 	}
 
 	req := &internalRequest{
-		endpoint:            fmt.Sprintf("/chats/%s/chat/completions", workspace),
+		endpoint:            "/chats/" + url.PathEscape(workspace) + "/chat/completions",
 		method:              http.MethodPost,
 		contentType:         contentTypeJSON,
 		withRequest:         query,
@@ -56,7 +57,7 @@ func (m *meilisearch) ChatCompletionStream(ctx context.Context, workspace string
 func (m *meilisearch) GetChatWorkspace(ctx context.Context, uid string) (*ChatWorkspace, error) {
 	resp := new(ChatWorkspace)
 	req := &internalRequest{
-		endpoint:            "/chats/" + uid,
+		endpoint:            "/chats/" + url.PathEscape(uid),
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -95,7 +96,7 @@ func (m *meilisearch) ListChatWorkspaces(ctx context.Context, query *ListChatWor
 func (m *meilisearch) GetChatWorkspaceSettings(ctx context.Context, uid string) (*ChatWorkspaceSettings, error) {
 	resp := new(ChatWorkspaceSettings)
 	req := &internalRequest{
-		endpoint:            "/chats/" + uid + "/settings",
+		endpoint:            "/chats/" + url.PathEscape(uid) + "/settings",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -111,7 +112,7 @@ func (m *meilisearch) GetChatWorkspaceSettings(ctx context.Context, uid string) 
 func (m *meilisearch) UpdateChatWorkspace(ctx context.Context, uid string, settings *ChatWorkspaceSettings) (*ChatWorkspaceSettings, error) {
 	resp := new(ChatWorkspaceSettings)
 	req := &internalRequest{
-		endpoint:            "/chats/" + uid + "/settings",
+		endpoint:            "/chats/" + url.PathEscape(uid) + "/settings",
 		method:              http.MethodPatch,
 		withRequest:         settings,
 		withResponse:        resp,
@@ -128,7 +129,7 @@ func (m *meilisearch) UpdateChatWorkspace(ctx context.Context, uid string, setti
 func (m *meilisearch) ResetChatWorkspace(ctx context.Context, uid string) (*ChatWorkspaceSettings, error) {
 	resp := new(ChatWorkspaceSettings)
 	req := &internalRequest{
-		endpoint:            "/chats/" + uid + "/settings",
+		endpoint:            "/chats/" + url.PathEscape(uid) + "/settings",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,

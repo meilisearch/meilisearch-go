@@ -563,4 +563,5 @@ var (
 	ErrNoFacetSearchRequest          = errors.New("no search facet request provided")
 	ErrConnectingFailed              = errors.New("meilisearch is not connected")
 	ErrMeilisearchNotAvailable       = errors.New("meilisearch service is not available")
+	ErrInvalidPathSegment            = errors.New("identifier in request path cannot be empty, \".\" or \"..\"")
 )
