@@ -482,7 +482,7 @@ filtering_update_settings_1: |-
     "genres",
     "director",
     "release_date",
-    "ratings",
+    "rating",
   })
 faceted_search_update_settings_1: |-
   filterableAttributes := []interface{}{
@@ -1085,7 +1085,7 @@ cloudflare_embedder_1: |-
   })
 combine_filters_and_sort_1: |-
   client.Index("movies").UpdateSettings(context.Background(), &meilisearch.Settings{
-    FilterableAttributes: []string{"genres", "release_date"},
+    FilterableAttributes: []string{"genres", "release_date", "rating"},
     SortableAttributes:   []string{"rating", "release_date"},
   })
 combine_filters_and_sort_2: |-
