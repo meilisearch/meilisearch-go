@@ -288,6 +288,20 @@ func (c *client) responseDecoder(resp *http.Response) (streamDecoder, error) {
 	}
 }
 
+// validateEndpointPath rejects empty, "." and ".." path segments. Identifiers are
+// escaped before they are added to the endpoint, so such a segment can only come
+// from an invalid identifier, and the server would route it to another resource
+// (for example, an empty document ID turns a single delete into a delete-all).
+func validateEndpointPath(endpoint string) error {
+	path, _, _ := strings.Cut(endpoint, "?")
+	for _, segment := range strings.Split(strings.TrimPrefix(path, "/"), "/") {
+		if segment == "" || segment == "." || segment == ".." {
+			return fmt.Errorf("%w: %s", ErrInvalidPathSegment, endpoint)
+		}
+	}
+	return nil
+}
+
 func responseUsesClientEncoding(resp *http.Response, contentEncoding ContentEncoding) bool {
 	if contentEncoding.IsZero() {
 		return false
@@ -300,6 +314,9 @@ func (c *client) sendRequest(
 	req *internalRequest,
 	internalError *Error,
 ) (*http.Response, error) {
+	if err := validateEndpointPath(req.endpoint); err != nil {
+		return nil, err
+	}
 
 	apiURL, err := url.Parse(c.host + req.endpoint)
 	if err != nil {

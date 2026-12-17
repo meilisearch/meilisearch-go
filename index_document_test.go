@@ -47,3 +47,42 @@ func TestIndex_ConcurrentCallsWithPrimaryKey(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+// An identifier must never change which route the request reaches: an empty
+// document ID would otherwise turn DeleteDocument into "delete all documents".
+func TestIndex_PathIdentifiersAreEscaped(t *testing.T) {
+	var gotPath string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.EscapedPath()
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusAccepted)
+		_, _ = w.Write([]byte(`{"taskUid":1}`))
+	}))
+	defer srv.Close()
+
+	escaped := map[string]string{
+		"#x":    "/indexes/movies/documents/%23x",
+		"?x":    "/indexes/movies/documents/%3Fx",
+		"a/b":   "/indexes/movies/documents/a%2Fb",
+		"../x":  "/indexes/movies/documents/..%2Fx",
+		"%2e":   "/indexes/movies/documents/%252e",
+		"doc-1": "/indexes/movies/documents/doc-1",
+	}
+	for id, want := range escaped {
+		gotPath = ""
+		_, err := New(srv.URL).Index("movies").DeleteDocument(context.Background(), id, nil)
+		assert.NoError(t, err, id)
+		assert.Equal(t, want, gotPath, id)
+	}
+
+	for _, id := range []string{"", ".", ".."} {
+		gotPath = ""
+		_, err := New(srv.URL).Index("movies").DeleteDocument(context.Background(), id, nil)
+		assert.ErrorIs(t, err, ErrInvalidPathSegment, id)
+		assert.Empty(t, gotPath, "no request must be sent for %q", id)
+
+		_, err = New(srv.URL).Index(id).DeleteAllDocuments(context.Background(), nil)
+		assert.ErrorIs(t, err, ErrInvalidPathSegment, id)
+		assert.Empty(t, gotPath, "no request must be sent for index %q", id)
+	}
+}
