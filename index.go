@@ -3,6 +3,7 @@ package meilisearch
 import (
 	"context"
 	"net/http"
+	"net/url"
 )
 
 // index is the type that represent an index in meilisearch
@@ -49,7 +50,7 @@ func (i *index) GetIndexReader() IndexReader {
 func (i *index) FetchInfo(ctx context.Context) (*IndexResult, error) {
 	resp := new(IndexResult)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid,
+		endpoint:            "/indexes/" + url.PathEscape(i.uid),
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -75,7 +76,7 @@ func (i *index) UpdateIndex(ctx context.Context, params *UpdateIndexRequestParam
 	resp := new(TaskInfo)
 
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid,
+		endpoint:            "/indexes/" + url.PathEscape(i.uid),
 		method:              http.MethodPatch,
 		contentType:         contentTypeJSON,
 		withRequest:         params,
@@ -98,7 +99,7 @@ func (i *index) UpdateIndex(ctx context.Context, params *UpdateIndexRequestParam
 func (i *index) Delete(ctx context.Context, uid string) (bool, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + uid,
+		endpoint:            "/indexes/" + url.PathEscape(uid),
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -115,7 +116,7 @@ func (i *index) Delete(ctx context.Context, uid string) (bool, error) {
 func (i *index) GetStats(ctx context.Context, param *StatsParams) (*StatsIndex, error) {
 	resp := new(StatsIndex)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/stats",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/stats",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withQueryParams:     map[string]string{},
@@ -138,7 +139,7 @@ func (i *index) GetStats(ctx context.Context, param *StatsParams) (*StatsIndex, 
 func (i *index) Compact(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/compact",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/compact",
 		method:              http.MethodPost,
 		contentType:         contentTypeJSON,
 		withRequest:         nil,

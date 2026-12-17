@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strconv"
 	"time"
 
@@ -100,7 +101,7 @@ func (m *meilisearch) GetIndex(ctx context.Context, indexID string) (*IndexResul
 func (m *meilisearch) GetRawIndex(ctx context.Context, uid string) (map[string]interface{}, error) {
 	resp := map[string]interface{}{}
 	req := &internalRequest{
-		endpoint:            "/indexes/" + uid,
+		endpoint:            "/indexes/" + url.PathEscape(uid),
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        &resp,
@@ -188,7 +189,7 @@ func (m *meilisearch) CreateIndex(ctx context.Context, config *IndexConfig) (*Ta
 func (m *meilisearch) DeleteIndex(ctx context.Context, uid string) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + uid,
+		endpoint:            "/indexes/" + url.PathEscape(uid),
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -250,7 +251,7 @@ func (m *meilisearch) CreateKey(ctx context.Context, request *Key) (*Key, error)
 func (m *meilisearch) GetKey(ctx context.Context, identifier string) (*Key, error) {
 	resp := new(Key)
 	req := &internalRequest{
-		endpoint:            "/keys/" + identifier,
+		endpoint:            "/keys/" + url.PathEscape(identifier),
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -290,7 +291,7 @@ func (m *meilisearch) UpdateKey(ctx context.Context, keyOrUID string, request *K
 	parsedRequest := KeyUpdate{Name: request.Name, Description: request.Description}
 	resp := new(Key)
 	req := &internalRequest{
-		endpoint:            "/keys/" + keyOrUID,
+		endpoint:            "/keys/" + url.PathEscape(keyOrUID),
 		method:              http.MethodPatch,
 		contentType:         contentTypeJSON,
 		withRequest:         &parsedRequest,
@@ -306,7 +307,7 @@ func (m *meilisearch) UpdateKey(ctx context.Context, keyOrUID string, request *K
 
 func (m *meilisearch) DeleteKey(ctx context.Context, keyOrUID string) (bool, error) {
 	req := &internalRequest{
-		endpoint:            "/keys/" + keyOrUID,
+		endpoint:            "/keys/" + url.PathEscape(keyOrUID),
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        nil,

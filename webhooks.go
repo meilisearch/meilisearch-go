@@ -2,8 +2,8 @@ package meilisearch
 
 import (
 	"context"
-	"fmt"
 	"net/http"
+	"net/url"
 )
 
 func (m *meilisearch) AddWebhook(ctx context.Context, params *AddWebhookRequest) (*Webhook, error) {
@@ -42,7 +42,7 @@ func (m *meilisearch) ListWebhooks(ctx context.Context) (*WebhookResults, error)
 func (m *meilisearch) GetWebhook(ctx context.Context, uuid string) (*Webhook, error) {
 	resp := new(Webhook)
 	req := &internalRequest{
-		endpoint:            fmt.Sprintf("/webhooks/%s", uuid),
+		endpoint:            "/webhooks/" + url.PathEscape(uuid),
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -58,7 +58,7 @@ func (m *meilisearch) GetWebhook(ctx context.Context, uuid string) (*Webhook, er
 func (m *meilisearch) UpdateWebhook(ctx context.Context, uuid string, params *UpdateWebhookRequest) (*Webhook, error) {
 	resp := new(Webhook)
 	req := &internalRequest{
-		endpoint:            fmt.Sprintf("/webhooks/%s", uuid),
+		endpoint:            "/webhooks/" + url.PathEscape(uuid),
 		method:              http.MethodPatch,
 		withRequest:         params,
 		contentType:         contentTypeJSON,
@@ -74,7 +74,7 @@ func (m *meilisearch) UpdateWebhook(ctx context.Context, uuid string, params *Up
 
 func (m *meilisearch) DeleteWebhook(ctx context.Context, uuid string) error {
 	req := &internalRequest{
-		endpoint:            fmt.Sprintf("/webhooks/%s", uuid),
+		endpoint:            "/webhooks/" + url.PathEscape(uuid),
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        nil,
