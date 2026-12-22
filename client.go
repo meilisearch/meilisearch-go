@@ -139,7 +139,7 @@ func (c *client) executeRequest(ctx context.Context, req *internalRequest) error
 		return err
 	}
 
-	err = c.handleResponse(req, b, internalError)
+	err = c.handleResponse(req, resp, b, internalError)
 	if err != nil {
 		return err
 	}
@@ -472,9 +472,9 @@ func (c *client) handleStatusCode(req *internalRequest, statusCode int, body []b
 	return nil
 }
 
-func (c *client) handleResponse(req *internalRequest, body []byte, internalError *Error) (err error) {
+func (c *client) handleResponse(req *internalRequest, resp *http.Response, body []byte, internalError *Error) (err error) {
 	if req.withResponse != nil {
-		if !c.contentEncoding.IsZero() {
+		if responseUsesClientEncoding(resp, c.contentEncoding) {
 			if err := c.encoder.Decode(body, req.withResponse); err != nil {
 				return internalError.WithErrCode(ErrCodeResponseUnmarshalBody, err)
 			}
