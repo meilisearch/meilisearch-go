@@ -106,7 +106,6 @@ func (c *client) executeRequest(ctx context.Context, req *internalRequest) error
 			Message: "empty meilisearch message",
 		},
 		StatusCodeExpected: req.acceptedStatusCodes,
-		encoder:            c.encoder,
 	}
 
 	resp, err := c.sendRequest(ctx, req, internalError)
@@ -119,6 +118,11 @@ func (c *client) executeRequest(ctx context.Context, req *internalRequest) error
 	}()
 
 	internalError.StatusCode = resp.StatusCode
+	// Without our Accept-Encoding, net/http asks for gzip itself and returns the body
+	// already decompressed, so decode error bodies with the encoder only if the response uses it.
+	if responseUsesClientEncoding(resp, c.contentEncoding) {
+		internalError.encoder = c.encoder
+	}
 
 	if req.acceptedContentType == contentTypeNDJSON && req.withResponse != nil {
 		return c.handleNDJSONResponse(req, resp, internalError)
