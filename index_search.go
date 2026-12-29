@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/url"
 )
 
 func (i *index) Search(ctx context.Context, query string, request *SearchRequest) (*SearchResponse, error) {
@@ -24,7 +25,7 @@ func (i *index) Search(ctx context.Context, query string, request *SearchRequest
 	resp := new(SearchResponse)
 
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/search",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/search",
 		method:              http.MethodPost,
 		contentType:         contentTypeJSON,
 		withRequest:         request,
@@ -62,7 +63,7 @@ func (i *index) SearchRaw(ctx context.Context, query string, request *SearchRequ
 	resp := new(json.RawMessage)
 
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/search",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/search",
 		method:              http.MethodPost,
 		contentType:         contentTypeJSON,
 		withRequest:         request,
@@ -90,7 +91,7 @@ func (i *index) FacetSearch(ctx context.Context, request *FacetSearchRequest) (*
 	resp := new(json.RawMessage)
 
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/facet-search",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/facet-search",
 		method:              http.MethodPost,
 		contentType:         contentTypeJSON,
 		withRequest:         request,
@@ -108,7 +109,7 @@ func (i *index) FacetSearch(ctx context.Context, request *FacetSearchRequest) (*
 
 func (i *index) SearchSimilarDocuments(ctx context.Context, param *SimilarDocumentQuery, resp *SimilarDocumentResult) error {
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/similar",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/similar",
 		method:              http.MethodPost,
 		withRequest:         param,
 		withResponse:        resp,

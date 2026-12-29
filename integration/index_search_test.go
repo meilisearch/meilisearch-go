@@ -1054,7 +1054,7 @@ func TestIndex_SearchWithVectorStore(t *testing.T) {
 			query:  "Pride and Prejudice",
 			request: meilisearch.SearchRequest{
 				Hybrid: &meilisearch.SearchRequestHybrid{
-					SemanticRatio: 0.5,
+					SemanticRatio: meilisearch.FloatPtr(0.5),
 					Embedder:      "default",
 				},
 				RetrieveVectors: true,

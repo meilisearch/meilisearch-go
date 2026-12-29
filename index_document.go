@@ -9,6 +9,7 @@ import (
 	"io"
 	"math"
 	"net/http"
+	"net/url"
 	"reflect"
 	"strings"
 )
@@ -158,7 +159,7 @@ func (i *index) UpdateDocumentsNdjsonInBatches(ctx context.Context, documents []
 func (i *index) UpdateDocumentsByFunction(ctx context.Context, req *UpdateDocumentByFunctionRequest) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	r := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/documents/edit",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/documents/edit",
 		method:              http.MethodPost,
 		withRequest:         req,
 		withResponse:        resp,
@@ -179,7 +180,7 @@ func (i *index) UpdateDocumentsByFunction(ctx context.Context, req *UpdateDocume
 
 func (i *index) GetDocument(ctx context.Context, identifier string, request *DocumentQuery, documentPtr interface{}) error {
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/documents/" + identifier,
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/documents/" + url.PathEscape(identifier),
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        documentPtr,
@@ -206,7 +207,7 @@ func (i *index) GetDocuments(ctx context.Context, param *DocumentsQuery, resp *D
 		param = &DocumentsQuery{}
 	}
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/documents/fetch",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/documents/fetch",
 		method:              http.MethodPost,
 		contentType:         contentTypeJSON,
 		withRequest:         param,
@@ -223,7 +224,7 @@ func (i *index) GetDocuments(ctx context.Context, param *DocumentsQuery, resp *D
 func (i *index) DeleteDocument(ctx context.Context, identifier string, opts *DocumentOptions) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/documents/" + identifier,
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/documents/" + url.PathEscape(identifier),
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -240,7 +241,7 @@ func (i *index) DeleteDocument(ctx context.Context, identifier string, opts *Doc
 func (i *index) DeleteDocuments(ctx context.Context, identifiers []string, opts *DocumentOptions) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/documents/delete-batch",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/documents/delete-batch",
 		method:              http.MethodPost,
 		contentType:         contentTypeJSON,
 		withRequest:         identifiers,
@@ -258,7 +259,7 @@ func (i *index) DeleteDocuments(ctx context.Context, identifiers []string, opts 
 func (i *index) DeleteDocumentsByFilter(ctx context.Context, filter interface{}, opts *DocumentOptions) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:    "/indexes/" + i.uid + "/documents/delete",
+		endpoint:    "/indexes/" + url.PathEscape(i.uid) + "/documents/delete",
 		method:      http.MethodPost,
 		contentType: contentTypeJSON,
 		withRequest: map[string]interface{}{
@@ -278,7 +279,7 @@ func (i *index) DeleteDocumentsByFilter(ctx context.Context, filter interface{},
 func (i *index) DeleteAllDocuments(ctx context.Context, opts *DocumentOptions) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/documents",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/documents",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -294,7 +295,7 @@ func (i *index) DeleteAllDocuments(ctx context.Context, opts *DocumentOptions) (
 
 func (i *index) addDocuments(ctx context.Context, documents interface{}, contentType string, options map[string]string) (*TaskInfo, error) {
 	resp := new(TaskInfo)
-	endpoint := "/indexes/" + i.uid + "/documents"
+	endpoint := "/indexes/" + url.PathEscape(i.uid) + "/documents"
 	if len(options) > 0 {
 		endpoint += "?" + generateQueryForOptions(options)
 	}
@@ -315,7 +316,7 @@ func (i *index) addDocuments(ctx context.Context, documents interface{}, content
 
 func (i *index) addDocumentsFromReader(ctx context.Context, r io.Reader, contentType string, options map[string]string) (*TaskInfo, error) {
 	resp := new(TaskInfo)
-	endpoint := "/indexes/" + i.uid + "/documents"
+	endpoint := "/indexes/" + url.PathEscape(i.uid) + "/documents"
 	if len(options) > 0 {
 		endpoint += "?" + generateQueryForOptions(options)
 	}
@@ -426,9 +427,9 @@ func (i *index) updateDocuments(ctx context.Context, documentsPtr interface{}, c
 	resp = &TaskInfo{}
 	endpoint := ""
 	if options == nil {
-		endpoint = "/indexes/" + i.uid + "/documents"
+		endpoint = "/indexes/" + url.PathEscape(i.uid) + "/documents"
 	} else {
-		endpoint = "/indexes/" + i.uid + "/documents?" + generateQueryForOptions(options)
+		endpoint = "/indexes/" + url.PathEscape(i.uid) + "/documents?" + generateQueryForOptions(options)
 	}
 	req := &internalRequest{
 		endpoint:            endpoint,

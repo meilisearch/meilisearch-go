@@ -3,12 +3,13 @@ package meilisearch
 import (
 	"context"
 	"net/http"
+	"net/url"
 )
 
 func (i *index) GetSettings(ctx context.Context) (*Settings, error) {
 	resp := new(Settings)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -24,7 +25,7 @@ func (i *index) GetSettings(ctx context.Context) (*Settings, error) {
 func (i *index) UpdateSettings(ctx context.Context, request *Settings) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings",
 		method:              http.MethodPatch,
 		contentType:         contentTypeJSON,
 		withRequest:         &request,
@@ -41,7 +42,7 @@ func (i *index) UpdateSettings(ctx context.Context, request *Settings) (*TaskInf
 func (i *index) ResetSettings(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -57,7 +58,7 @@ func (i *index) ResetSettings(ctx context.Context) (*TaskInfo, error) {
 func (i *index) GetRankingRules(ctx context.Context) (*[]string, error) {
 	resp := &[]string{}
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/ranking-rules",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/ranking-rules",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -73,7 +74,7 @@ func (i *index) GetRankingRules(ctx context.Context) (*[]string, error) {
 func (i *index) UpdateRankingRules(ctx context.Context, request *[]string) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/ranking-rules",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/ranking-rules",
 		method:              http.MethodPut,
 		contentType:         contentTypeJSON,
 		withRequest:         &request,
@@ -90,7 +91,7 @@ func (i *index) UpdateRankingRules(ctx context.Context, request *[]string) (*Tas
 func (i *index) ResetRankingRules(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/ranking-rules",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/ranking-rules",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -106,7 +107,7 @@ func (i *index) ResetRankingRules(ctx context.Context) (*TaskInfo, error) {
 func (i *index) GetDistinctAttribute(ctx context.Context) (*string, error) {
 	resp := new(string)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/distinct-attribute",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/distinct-attribute",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -122,7 +123,7 @@ func (i *index) GetDistinctAttribute(ctx context.Context) (*string, error) {
 func (i *index) UpdateDistinctAttribute(ctx context.Context, request string) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/distinct-attribute",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/distinct-attribute",
 		method:              http.MethodPut,
 		contentType:         contentTypeJSON,
 		withRequest:         &request,
@@ -139,7 +140,7 @@ func (i *index) UpdateDistinctAttribute(ctx context.Context, request string) (*T
 func (i *index) ResetDistinctAttribute(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/distinct-attribute",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/distinct-attribute",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -155,7 +156,7 @@ func (i *index) ResetDistinctAttribute(ctx context.Context) (*TaskInfo, error) {
 func (i *index) GetSearchableAttributes(ctx context.Context) (*[]string, error) {
 	resp := &[]string{}
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/searchable-attributes",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/searchable-attributes",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -171,7 +172,7 @@ func (i *index) GetSearchableAttributes(ctx context.Context) (*[]string, error) 
 func (i *index) UpdateSearchableAttributes(ctx context.Context, request *[]string) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/searchable-attributes",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/searchable-attributes",
 		method:              http.MethodPut,
 		contentType:         contentTypeJSON,
 		withRequest:         &request,
@@ -188,7 +189,7 @@ func (i *index) UpdateSearchableAttributes(ctx context.Context, request *[]strin
 func (i *index) ResetSearchableAttributes(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/searchable-attributes",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/searchable-attributes",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -204,7 +205,7 @@ func (i *index) ResetSearchableAttributes(ctx context.Context) (*TaskInfo, error
 func (i *index) GetDisplayedAttributes(ctx context.Context) (*[]string, error) {
 	resp := &[]string{}
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/displayed-attributes",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/displayed-attributes",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -220,7 +221,7 @@ func (i *index) GetDisplayedAttributes(ctx context.Context) (*[]string, error) {
 func (i *index) UpdateDisplayedAttributes(ctx context.Context, request *[]string) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/displayed-attributes",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/displayed-attributes",
 		method:              http.MethodPut,
 		contentType:         contentTypeJSON,
 		withRequest:         &request,
@@ -237,7 +238,7 @@ func (i *index) UpdateDisplayedAttributes(ctx context.Context, request *[]string
 func (i *index) ResetDisplayedAttributes(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/displayed-attributes",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/displayed-attributes",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -253,7 +254,7 @@ func (i *index) ResetDisplayedAttributes(ctx context.Context) (*TaskInfo, error)
 func (i *index) GetStopWords(ctx context.Context) (*[]string, error) {
 	resp := &[]string{}
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/stop-words",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/stop-words",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -269,7 +270,7 @@ func (i *index) GetStopWords(ctx context.Context) (*[]string, error) {
 func (i *index) UpdateStopWords(ctx context.Context, request *[]string) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/stop-words",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/stop-words",
 		method:              http.MethodPut,
 		contentType:         contentTypeJSON,
 		withRequest:         &request,
@@ -286,7 +287,7 @@ func (i *index) UpdateStopWords(ctx context.Context, request *[]string) (*TaskIn
 func (i *index) ResetStopWords(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/stop-words",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/stop-words",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -302,7 +303,7 @@ func (i *index) ResetStopWords(ctx context.Context) (*TaskInfo, error) {
 func (i *index) GetSynonyms(ctx context.Context) (*map[string][]string, error) {
 	resp := &map[string][]string{}
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/synonyms",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/synonyms",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -318,7 +319,7 @@ func (i *index) GetSynonyms(ctx context.Context) (*map[string][]string, error) {
 func (i *index) UpdateSynonyms(ctx context.Context, request *map[string][]string) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/synonyms",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/synonyms",
 		method:              http.MethodPut,
 		contentType:         contentTypeJSON,
 		withRequest:         &request,
@@ -335,7 +336,7 @@ func (i *index) UpdateSynonyms(ctx context.Context, request *map[string][]string
 func (i *index) ResetSynonyms(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/synonyms",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/synonyms",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -351,7 +352,7 @@ func (i *index) ResetSynonyms(ctx context.Context) (*TaskInfo, error) {
 func (i *index) GetFilterableAttributes(ctx context.Context) (*[]interface{}, error) {
 	resp := &[]interface{}{}
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/filterable-attributes",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/filterable-attributes",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -367,7 +368,7 @@ func (i *index) GetFilterableAttributes(ctx context.Context) (*[]interface{}, er
 func (i *index) UpdateFilterableAttributes(ctx context.Context, request *[]interface{}) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/filterable-attributes",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/filterable-attributes",
 		method:              http.MethodPut,
 		contentType:         contentTypeJSON,
 		withRequest:         &request,
@@ -384,7 +385,7 @@ func (i *index) UpdateFilterableAttributes(ctx context.Context, request *[]inter
 func (i *index) ResetFilterableAttributes(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/filterable-attributes",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/filterable-attributes",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -400,7 +401,7 @@ func (i *index) ResetFilterableAttributes(ctx context.Context) (*TaskInfo, error
 func (i *index) GetSortableAttributes(ctx context.Context) (*[]string, error) {
 	resp := &[]string{}
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/sortable-attributes",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/sortable-attributes",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -416,7 +417,7 @@ func (i *index) GetSortableAttributes(ctx context.Context) (*[]string, error) {
 func (i *index) UpdateSortableAttributes(ctx context.Context, request *[]string) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/sortable-attributes",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/sortable-attributes",
 		method:              http.MethodPut,
 		contentType:         contentTypeJSON,
 		withRequest:         &request,
@@ -433,7 +434,7 @@ func (i *index) UpdateSortableAttributes(ctx context.Context, request *[]string)
 func (i *index) ResetSortableAttributes(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/sortable-attributes",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/sortable-attributes",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -449,7 +450,7 @@ func (i *index) ResetSortableAttributes(ctx context.Context) (*TaskInfo, error) 
 func (i *index) GetTypoTolerance(ctx context.Context) (*TypoTolerance, error) {
 	resp := new(TypoTolerance)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/typo-tolerance",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/typo-tolerance",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -465,7 +466,7 @@ func (i *index) GetTypoTolerance(ctx context.Context) (*TypoTolerance, error) {
 func (i *index) UpdateTypoTolerance(ctx context.Context, request *TypoTolerance) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/typo-tolerance",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/typo-tolerance",
 		method:              http.MethodPatch,
 		contentType:         contentTypeJSON,
 		withRequest:         &request,
@@ -482,7 +483,7 @@ func (i *index) UpdateTypoTolerance(ctx context.Context, request *TypoTolerance)
 func (i *index) ResetTypoTolerance(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/typo-tolerance",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/typo-tolerance",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -498,7 +499,7 @@ func (i *index) ResetTypoTolerance(ctx context.Context) (*TaskInfo, error) {
 func (i *index) GetPagination(ctx context.Context) (*Pagination, error) {
 	resp := new(Pagination)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/pagination",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/pagination",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -514,7 +515,7 @@ func (i *index) GetPagination(ctx context.Context) (*Pagination, error) {
 func (i *index) UpdatePagination(ctx context.Context, request *Pagination) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/pagination",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/pagination",
 		method:              http.MethodPatch,
 		contentType:         contentTypeJSON,
 		withRequest:         &request,
@@ -531,7 +532,7 @@ func (i *index) UpdatePagination(ctx context.Context, request *Pagination) (*Tas
 func (i *index) ResetPagination(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/pagination",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/pagination",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -547,7 +548,7 @@ func (i *index) ResetPagination(ctx context.Context) (*TaskInfo, error) {
 func (i *index) GetFaceting(ctx context.Context) (*Faceting, error) {
 	resp := new(Faceting)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/faceting",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/faceting",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -563,7 +564,7 @@ func (i *index) GetFaceting(ctx context.Context) (*Faceting, error) {
 func (i *index) UpdateFaceting(ctx context.Context, request *Faceting) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/faceting",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/faceting",
 		method:              http.MethodPatch,
 		contentType:         contentTypeJSON,
 		withRequest:         &request,
@@ -580,7 +581,7 @@ func (i *index) UpdateFaceting(ctx context.Context, request *Faceting) (*TaskInf
 func (i *index) ResetFaceting(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/faceting",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/faceting",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -596,7 +597,7 @@ func (i *index) ResetFaceting(ctx context.Context) (*TaskInfo, error) {
 func (i *index) GetEmbedders(ctx context.Context) (map[string]Embedder, error) {
 	resp := make(map[string]Embedder)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/embedders",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/embedders",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        &resp,
@@ -612,7 +613,7 @@ func (i *index) GetEmbedders(ctx context.Context) (map[string]Embedder, error) {
 func (i *index) UpdateEmbedders(ctx context.Context, request map[string]Embedder) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/embedders",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/embedders",
 		method:              http.MethodPatch,
 		contentType:         contentTypeJSON,
 		withRequest:         &request,
@@ -629,7 +630,7 @@ func (i *index) UpdateEmbedders(ctx context.Context, request map[string]Embedder
 func (i *index) ResetEmbedders(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/embedders",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/embedders",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -645,7 +646,7 @@ func (i *index) ResetEmbedders(ctx context.Context) (*TaskInfo, error) {
 func (i *index) GetSearchCutoffMs(ctx context.Context) (int64, error) {
 	var resp int64
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/search-cutoff-ms",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/search-cutoff-ms",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        &resp,
@@ -661,7 +662,7 @@ func (i *index) GetSearchCutoffMs(ctx context.Context) (int64, error) {
 func (i *index) UpdateSearchCutoffMs(ctx context.Context, request int64) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/search-cutoff-ms",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/search-cutoff-ms",
 		method:              http.MethodPut,
 		contentType:         contentTypeJSON,
 		withRequest:         &request,
@@ -678,7 +679,7 @@ func (i *index) UpdateSearchCutoffMs(ctx context.Context, request int64) (*TaskI
 func (i *index) ResetSearchCutoffMs(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/search-cutoff-ms",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/search-cutoff-ms",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -694,7 +695,7 @@ func (i *index) ResetSearchCutoffMs(ctx context.Context) (*TaskInfo, error) {
 func (i *index) GetDictionary(ctx context.Context) ([]string, error) {
 	resp := make([]string, 0)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/dictionary",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/dictionary",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        &resp,
@@ -710,7 +711,7 @@ func (i *index) GetDictionary(ctx context.Context) ([]string, error) {
 func (i *index) UpdateDictionary(ctx context.Context, words []string) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/dictionary",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/dictionary",
 		method:              http.MethodPut,
 		contentType:         contentTypeJSON,
 		withRequest:         &words,
@@ -727,7 +728,7 @@ func (i *index) UpdateDictionary(ctx context.Context, words []string) (*TaskInfo
 func (i *index) ResetDictionary(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/dictionary",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/dictionary",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -743,7 +744,7 @@ func (i *index) ResetDictionary(ctx context.Context) (*TaskInfo, error) {
 func (i *index) GetSeparatorTokens(ctx context.Context) ([]string, error) {
 	resp := make([]string, 0)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/separator-tokens",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/separator-tokens",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        &resp,
@@ -759,7 +760,7 @@ func (i *index) GetSeparatorTokens(ctx context.Context) ([]string, error) {
 func (i *index) UpdateSeparatorTokens(ctx context.Context, tokens []string) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/separator-tokens",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/separator-tokens",
 		method:              http.MethodPut,
 		withRequest:         &tokens,
 		withResponse:        resp,
@@ -776,7 +777,7 @@ func (i *index) UpdateSeparatorTokens(ctx context.Context, tokens []string) (*Ta
 func (i *index) ResetSeparatorTokens(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/separator-tokens",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/separator-tokens",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -792,7 +793,7 @@ func (i *index) ResetSeparatorTokens(ctx context.Context) (*TaskInfo, error) {
 func (i *index) GetNonSeparatorTokens(ctx context.Context) ([]string, error) {
 	resp := make([]string, 0)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/non-separator-tokens",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/non-separator-tokens",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        &resp,
@@ -808,7 +809,7 @@ func (i *index) GetNonSeparatorTokens(ctx context.Context) ([]string, error) {
 func (i *index) UpdateNonSeparatorTokens(ctx context.Context, tokens []string) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/non-separator-tokens",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/non-separator-tokens",
 		method:              http.MethodPut,
 		withRequest:         &tokens,
 		withResponse:        resp,
@@ -825,7 +826,7 @@ func (i *index) UpdateNonSeparatorTokens(ctx context.Context, tokens []string) (
 func (i *index) ResetNonSeparatorTokens(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/non-separator-tokens",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/non-separator-tokens",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -841,7 +842,7 @@ func (i *index) ResetNonSeparatorTokens(ctx context.Context) (*TaskInfo, error) 
 func (i *index) GetProximityPrecision(ctx context.Context) (ProximityPrecisionType, error) {
 	resp := new(ProximityPrecisionType)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/proximity-precision",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/proximity-precision",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -857,7 +858,7 @@ func (i *index) GetProximityPrecision(ctx context.Context) (ProximityPrecisionTy
 func (i *index) UpdateProximityPrecision(ctx context.Context, proximityType ProximityPrecisionType) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/proximity-precision",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/proximity-precision",
 		method:              http.MethodPut,
 		withRequest:         &proximityType,
 		withResponse:        resp,
@@ -874,7 +875,7 @@ func (i *index) UpdateProximityPrecision(ctx context.Context, proximityType Prox
 func (i *index) ResetProximityPrecision(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/proximity-precision",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/proximity-precision",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -890,7 +891,7 @@ func (i *index) ResetProximityPrecision(ctx context.Context) (*TaskInfo, error) 
 func (i *index) GetLocalizedAttributes(ctx context.Context) ([]*LocalizedAttributes, error) {
 	resp := make([]*LocalizedAttributes, 0)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/localized-attributes",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/localized-attributes",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        &resp,
@@ -907,7 +908,7 @@ func (i *index) UpdateLocalizedAttributes(ctx context.Context, request []*Locali
 
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/localized-attributes",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/localized-attributes",
 		method:              http.MethodPut,
 		withRequest:         request,
 		withResponse:        resp,
@@ -924,7 +925,7 @@ func (i *index) UpdateLocalizedAttributes(ctx context.Context, request []*Locali
 func (i *index) ResetLocalizedAttributes(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/localized-attributes",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/localized-attributes",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -940,7 +941,7 @@ func (i *index) ResetLocalizedAttributes(ctx context.Context) (*TaskInfo, error)
 func (i *index) GetPrefixSearch(ctx context.Context) (*string, error) {
 	resp := new(string)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/prefix-search",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/prefix-search",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -956,7 +957,7 @@ func (i *index) GetPrefixSearch(ctx context.Context) (*string, error) {
 func (i *index) UpdatePrefixSearch(ctx context.Context, request string) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/prefix-search",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/prefix-search",
 		method:              http.MethodPut,
 		contentType:         contentTypeJSON,
 		withRequest:         &request,
@@ -973,7 +974,7 @@ func (i *index) UpdatePrefixSearch(ctx context.Context, request string) (*TaskIn
 func (i *index) ResetPrefixSearch(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/prefix-search",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/prefix-search",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -989,7 +990,7 @@ func (i *index) ResetPrefixSearch(ctx context.Context) (*TaskInfo, error) {
 func (i *index) GetFacetSearch(ctx context.Context) (bool, error) {
 	var resp bool
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/facet-search",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/facet-search",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        &resp,
@@ -1005,7 +1006,7 @@ func (i *index) GetFacetSearch(ctx context.Context) (bool, error) {
 func (i *index) UpdateFacetSearch(ctx context.Context, request bool) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/facet-search",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/facet-search",
 		method:              http.MethodPut,
 		contentType:         contentTypeJSON,
 		withRequest:         &request,
@@ -1022,7 +1023,7 @@ func (i *index) UpdateFacetSearch(ctx context.Context, request bool) (*TaskInfo,
 func (i *index) ResetFacetSearch(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/facet-search",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/facet-search",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -1038,7 +1039,7 @@ func (i *index) ResetFacetSearch(ctx context.Context) (*TaskInfo, error) {
 func (i *index) GetForeignKeys(ctx context.Context) ([]ForeignKey, error) {
 	var resp []ForeignKey
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/foreign-keys",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/foreign-keys",
 		method:              http.MethodGet,
 		withResponse:        &resp,
 		acceptedStatusCodes: []int{http.StatusOK},
@@ -1053,7 +1054,7 @@ func (i *index) GetForeignKeys(ctx context.Context) ([]ForeignKey, error) {
 func (i *index) UpdateForeignKeys(ctx context.Context, foreignKeys []ForeignKey) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/foreign-keys",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/foreign-keys",
 		method:              http.MethodPut,
 		withRequest:         foreignKeys,
 		withResponse:        resp,
@@ -1070,7 +1071,7 @@ func (i *index) UpdateForeignKeys(ctx context.Context, foreignKeys []ForeignKey)
 func (i *index) ResetForeignKeys(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/foreign-keys",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/foreign-keys",
 		method:              http.MethodDelete,
 		withResponse:        resp,
 		acceptedStatusCodes: []int{http.StatusAccepted},
@@ -1085,7 +1086,7 @@ func (i *index) ResetForeignKeys(ctx context.Context) (*TaskInfo, error) {
 func (i *index) GetWordPosition(ctx context.Context) (*WordPosition, error) {
 	resp := new(WordPosition)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/word-position",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/word-position",
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -1101,7 +1102,7 @@ func (i *index) GetWordPosition(ctx context.Context) (*WordPosition, error) {
 func (i *index) UpdateWordPosition(ctx context.Context, wordPosition *WordPosition) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/word-position",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/word-position",
 		method:              http.MethodPatch,
 		contentType:         contentTypeJSON,
 		withRequest:         &wordPosition,
@@ -1118,7 +1119,7 @@ func (i *index) UpdateWordPosition(ctx context.Context, wordPosition *WordPositi
 func (i *index) ResetWordPosition(ctx context.Context) (*TaskInfo, error) {
 	resp := new(TaskInfo)
 	req := &internalRequest{
-		endpoint:            "/indexes/" + i.uid + "/settings/word-position",
+		endpoint:            "/indexes/" + url.PathEscape(i.uid) + "/settings/word-position",
 		method:              http.MethodDelete,
 		withRequest:         nil,
 		withResponse:        resp,

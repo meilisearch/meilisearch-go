@@ -39,8 +39,8 @@ type SearchRulesResults struct {
 }
 
 type SearchRulesParams struct {
-	Offset int64              `json:"offset"`
-	Limit  int64              `json:"limit"`
+	Offset int64              `json:"offset,omitempty"`
+	Limit  int64              `json:"limit,omitempty"`
 	Filter *SearchRulesFilter `json:"filter,omitempty"`
 }
 
@@ -163,8 +163,9 @@ type SearchRequestPersonalize struct {
 }
 
 type SearchRequestHybrid struct {
-	SemanticRatio float64 `json:"semanticRatio,omitempty"`
-	Embedder      string  `json:"embedder"`
+	// SemanticRatio is a pointer so that 0.0 (pure keyword search) can be sent. Nil uses the Meilisearch default (0.5).
+	SemanticRatio *float64 `json:"semanticRatio,omitempty"`
+	Embedder      string   `json:"embedder"`
 }
 
 type MultiSearchRequest struct {

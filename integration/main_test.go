@@ -21,14 +21,14 @@ var (
 		"words", "typo", "proximity", "attributeRank", "sort", "wordPosition", "exactness",
 	}
 	defaultTypoTolerance = meilisearch.TypoTolerance{
-		Enabled: true,
-		MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+		Enabled: meilisearch.BoolPtr(true),
+		MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 			OneTypo:  5,
 			TwoTypos: 9,
 		},
 		DisableOnWords:      []string{},
 		DisableOnAttributes: []string{},
-		DisableOnNumbers:    false,
+		DisableOnNumbers:    meilisearch.BoolPtr(false),
 	}
 	defaultPagination = meilisearch.Pagination{
 		MaxTotalHits: 1000,

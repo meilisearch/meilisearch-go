@@ -7,22 +7,22 @@ type ChatWorkspace struct {
 }
 
 type ChatWorkspaceSettings struct {
-	Source       ChatSource                    `json:"source"`
-	OrgId        string                        `json:"orgId"`
-	ProjectId    string                        `json:"projectId"`
-	ApiVersion   string                        `json:"apiVersion"`
-	DeploymentId string                        `json:"deploymentId"`
-	BaseUrl      string                        `json:"baseUrl"`
+	Source       ChatSource                    `json:"source,omitempty"`
+	OrgId        string                        `json:"orgId,omitempty"`
+	ProjectId    string                        `json:"projectId,omitempty"`
+	ApiVersion   string                        `json:"apiVersion,omitempty"`
+	DeploymentId string                        `json:"deploymentId,omitempty"`
+	BaseUrl      string                        `json:"baseUrl,omitempty"`
 	ApiKey       string                        `json:"apiKey,omitempty"`
-	Prompts      *ChatWorkspaceSettingsPrompts `json:"prompts"`
+	Prompts      *ChatWorkspaceSettingsPrompts `json:"prompts,omitempty"`
 }
 
 type ChatWorkspaceSettingsPrompts struct {
-	System              string `json:"system"`
-	SearchDescription   string `json:"searchDescription"`
-	SearchQParam        string `json:"searchQParam"`
-	SearchFilterParam   string `json:"searchFilterParam"`
-	SearchIndexUidParam string `json:"searchIndexUidParam"`
+	System              string `json:"system,omitempty"`
+	SearchDescription   string `json:"searchDescription,omitempty"`
+	SearchQParam        string `json:"searchQParam,omitempty"`
+	SearchFilterParam   string `json:"searchFilterParam,omitempty"`
+	SearchIndexUidParam string `json:"searchIndexUidParam,omitempty"`
 }
 
 type ListChatWorkspace struct {

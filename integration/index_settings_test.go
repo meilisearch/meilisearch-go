@@ -1880,14 +1880,14 @@ func TestIndex_UpdateSettings(t *testing.T) {
 						"title",
 					},
 					TypoTolerance: &meilisearch.TypoTolerance{
-						Enabled: true,
-						MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+						Enabled: meilisearch.BoolPtr(true),
+						MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 							OneTypo:  7,
 							TwoTypos: 10,
 						},
 						DisableOnWords:      []string{},
 						DisableOnAttributes: []string{},
-						DisableOnNumbers:    true,
+						DisableOnNumbers:    meilisearch.BoolPtr(true),
 					},
 					Pagination: &meilisearch.Pagination{
 						MaxTotalHits: 1200,
@@ -1980,14 +1980,14 @@ func TestIndex_UpdateSettings(t *testing.T) {
 						"title",
 					},
 					TypoTolerance: &meilisearch.TypoTolerance{
-						Enabled: true,
-						MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+						Enabled: meilisearch.BoolPtr(true),
+						MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 							OneTypo:  7,
 							TwoTypos: 10,
 						},
 						DisableOnWords:      []string{},
 						DisableOnAttributes: []string{},
-						DisableOnNumbers:    true,
+						DisableOnNumbers:    meilisearch.BoolPtr(true),
 					},
 					Pagination: &meilisearch.Pagination{
 						MaxTotalHits: 1200,
@@ -2789,14 +2789,14 @@ func TestIndex_UpdateSettingsOneByOne(t *testing.T) {
 						"typo", "words",
 					},
 					TypoTolerance: &meilisearch.TypoTolerance{
-						Enabled: true,
-						MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+						Enabled: meilisearch.BoolPtr(true),
+						MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 							OneTypo:  7,
 							TwoTypos: 10,
 						},
 						DisableOnWords:      []string{},
 						DisableOnAttributes: []string{},
-						DisableOnNumbers:    false,
+						DisableOnNumbers:    meilisearch.BoolPtr(false),
 					},
 				},
 				firstResponse: meilisearch.Settings{
@@ -2809,14 +2809,14 @@ func TestIndex_UpdateSettingsOneByOne(t *testing.T) {
 					StopWords:            []string{},
 					Synonyms:             make(map[string][]string),
 					TypoTolerance: &meilisearch.TypoTolerance{
-						Enabled: true,
-						MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+						Enabled: meilisearch.BoolPtr(true),
+						MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 							OneTypo:  7,
 							TwoTypos: 10,
 						},
 						DisableOnWords:      []string{},
 						DisableOnAttributes: []string{},
-						DisableOnNumbers:    false,
+						DisableOnNumbers:    meilisearch.BoolPtr(false),
 					},
 					FilterableAttributes: []string{},
 					SortableAttributes:   []string{},
@@ -2835,8 +2835,8 @@ func TestIndex_UpdateSettingsOneByOne(t *testing.T) {
 				},
 				secondRequest: meilisearch.Settings{
 					TypoTolerance: &meilisearch.TypoTolerance{
-						Enabled: true,
-						MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+						Enabled: meilisearch.BoolPtr(true),
+						MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 							OneTypo:  7,
 							TwoTypos: 10,
 						},
@@ -2846,7 +2846,7 @@ func TestIndex_UpdateSettingsOneByOne(t *testing.T) {
 						DisableOnAttributes: []string{
 							"year",
 						},
-						DisableOnNumbers: true,
+						DisableOnNumbers: meilisearch.BoolPtr(true),
 					},
 				},
 				secondResponse: meilisearch.Settings{
@@ -2861,8 +2861,8 @@ func TestIndex_UpdateSettingsOneByOne(t *testing.T) {
 					FilterableAttributes: []string{},
 					SortableAttributes:   []string{},
 					TypoTolerance: &meilisearch.TypoTolerance{
-						Enabled: true,
-						MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+						Enabled: meilisearch.BoolPtr(true),
+						MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 							OneTypo:  7,
 							TwoTypos: 10,
 						},
@@ -2872,7 +2872,7 @@ func TestIndex_UpdateSettingsOneByOne(t *testing.T) {
 						DisableOnAttributes: []string{
 							"year",
 						},
-						DisableOnNumbers: true,
+						DisableOnNumbers: meilisearch.BoolPtr(true),
 					},
 					Pagination:         &defaultPagination,
 					WordPosition:       &defaultWordPosition,
@@ -3591,28 +3591,28 @@ func TestIndex_UpdateTypoTolerance(t *testing.T) {
 				UID:    "indexUID",
 				client: meili,
 				request: meilisearch.TypoTolerance{
-					Enabled: true,
-					MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+					Enabled: meilisearch.BoolPtr(true),
+					MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 						OneTypo:  7,
 						TwoTypos: 10,
 					},
 					DisableOnWords:      []string{},
 					DisableOnAttributes: []string{},
-					DisableOnNumbers:    true,
+					DisableOnNumbers:    meilisearch.BoolPtr(true),
 				},
 			},
 			wantTask: &meilisearch.TaskInfo{
 				TaskUID: 1,
 			},
 			wantResp: &meilisearch.TypoTolerance{
-				Enabled: true,
-				MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+				Enabled: meilisearch.BoolPtr(true),
+				MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 					OneTypo:  7,
 					TwoTypos: 10,
 				},
 				DisableOnWords:      []string{},
 				DisableOnAttributes: []string{},
-				DisableOnNumbers:    true,
+				DisableOnNumbers:    meilisearch.BoolPtr(true),
 			},
 		},
 		{
@@ -3621,28 +3621,28 @@ func TestIndex_UpdateTypoTolerance(t *testing.T) {
 				UID:    "indexUID",
 				client: customMeili,
 				request: meilisearch.TypoTolerance{
-					Enabled: true,
-					MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+					Enabled: meilisearch.BoolPtr(true),
+					MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 						OneTypo:  7,
 						TwoTypos: 10,
 					},
 					DisableOnWords:      []string{},
 					DisableOnAttributes: []string{},
-					DisableOnNumbers:    false,
+					DisableOnNumbers:    meilisearch.BoolPtr(false),
 				},
 			},
 			wantTask: &meilisearch.TaskInfo{
 				TaskUID: 1,
 			},
 			wantResp: &meilisearch.TypoTolerance{
-				Enabled: true,
-				MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+				Enabled: meilisearch.BoolPtr(true),
+				MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 					OneTypo:  7,
 					TwoTypos: 10,
 				},
 				DisableOnWords:      []string{},
 				DisableOnAttributes: []string{},
-				DisableOnNumbers:    false,
+				DisableOnNumbers:    meilisearch.BoolPtr(false),
 			},
 		},
 		{
@@ -3651,8 +3651,8 @@ func TestIndex_UpdateTypoTolerance(t *testing.T) {
 				UID:    "indexUID",
 				client: meili,
 				request: meilisearch.TypoTolerance{
-					Enabled: true,
-					MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+					Enabled: meilisearch.BoolPtr(true),
+					MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 						OneTypo:  7,
 						TwoTypos: 10,
 					},
@@ -3660,21 +3660,21 @@ func TestIndex_UpdateTypoTolerance(t *testing.T) {
 						"and",
 					},
 					DisableOnAttributes: []string{},
-					DisableOnNumbers:    true,
+					DisableOnNumbers:    meilisearch.BoolPtr(true),
 				},
 			},
 			wantTask: &meilisearch.TaskInfo{
 				TaskUID: 1,
 			},
 			wantResp: &meilisearch.TypoTolerance{
-				Enabled: true,
-				MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+				Enabled: meilisearch.BoolPtr(true),
+				MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 					OneTypo:  7,
 					TwoTypos: 10,
 				},
 				DisableOnWords:      []string{"and"},
 				DisableOnAttributes: []string{},
-				DisableOnNumbers:    true,
+				DisableOnNumbers:    meilisearch.BoolPtr(true),
 			},
 		},
 		{
@@ -3683,8 +3683,8 @@ func TestIndex_UpdateTypoTolerance(t *testing.T) {
 				UID:    "indexUID",
 				client: meili,
 				request: meilisearch.TypoTolerance{
-					Enabled: true,
-					MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+					Enabled: meilisearch.BoolPtr(true),
+					MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 						OneTypo:  7,
 						TwoTypos: 10,
 					},
@@ -3692,21 +3692,21 @@ func TestIndex_UpdateTypoTolerance(t *testing.T) {
 					DisableOnAttributes: []string{
 						"year",
 					},
-					DisableOnNumbers: true,
+					DisableOnNumbers: meilisearch.BoolPtr(true),
 				},
 			},
 			wantTask: &meilisearch.TaskInfo{
 				TaskUID: 1,
 			},
 			wantResp: &meilisearch.TypoTolerance{
-				Enabled: true,
-				MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+				Enabled: meilisearch.BoolPtr(true),
+				MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 					OneTypo:  7,
 					TwoTypos: 10,
 				},
 				DisableOnWords:      []string{},
 				DisableOnAttributes: []string{"year"},
-				DisableOnNumbers:    true,
+				DisableOnNumbers:    meilisearch.BoolPtr(true),
 			},
 		},
 		{
@@ -3715,28 +3715,28 @@ func TestIndex_UpdateTypoTolerance(t *testing.T) {
 				UID:    "indexUID",
 				client: meili,
 				request: meilisearch.TypoTolerance{
-					Enabled: false,
-					MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+					Enabled: meilisearch.BoolPtr(false),
+					MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 						OneTypo:  5,
 						TwoTypos: 9,
 					},
 					DisableOnWords:      []string{},
 					DisableOnAttributes: []string{},
-					DisableOnNumbers:    false,
+					DisableOnNumbers:    meilisearch.BoolPtr(false),
 				},
 			},
 			wantTask: &meilisearch.TaskInfo{
 				TaskUID: 1,
 			},
 			wantResp: &meilisearch.TypoTolerance{
-				Enabled: false,
-				MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+				Enabled: meilisearch.BoolPtr(false),
+				MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 					OneTypo:  5,
 					TwoTypos: 9,
 				},
 				DisableOnWords:      []string{},
 				DisableOnAttributes: []string{},
-				DisableOnNumbers:    false,
+				DisableOnNumbers:    meilisearch.BoolPtr(false),
 			},
 		},
 		{
@@ -3745,28 +3745,28 @@ func TestIndex_UpdateTypoTolerance(t *testing.T) {
 				UID:    "indexUID",
 				client: meili,
 				request: meilisearch.TypoTolerance{
-					Enabled: true,
-					MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+					Enabled: meilisearch.BoolPtr(true),
+					MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 						OneTypo:  0,
 						TwoTypos: 0,
 					},
 					DisableOnWords:      []string{},
 					DisableOnAttributes: []string{},
-					DisableOnNumbers:    true,
+					DisableOnNumbers:    meilisearch.BoolPtr(true),
 				},
 			},
 			wantTask: &meilisearch.TaskInfo{
 				TaskUID: 1,
 			},
 			wantResp: &meilisearch.TypoTolerance{
-				Enabled: true,
-				MinWordSizeForTypos: meilisearch.MinWordSizeForTypos{
+				Enabled: meilisearch.BoolPtr(true),
+				MinWordSizeForTypos: &meilisearch.MinWordSizeForTypos{
 					OneTypo:  0,
 					TwoTypos: 0,
 				},
 				DisableOnWords:      []string{},
 				DisableOnAttributes: []string{},
-				DisableOnNumbers:    true,
+				DisableOnNumbers:    meilisearch.BoolPtr(true),
 			},
 		},
 	}
@@ -3775,6 +3775,11 @@ func TestIndex_UpdateTypoTolerance(t *testing.T) {
 			setUpIndexForFaceting(tt.args.client)
 			c := tt.args.client
 			i := c.Index(tt.args.UID)
+
+			// Unset fields are not sent, so start each case from the default settings.
+			task, err := i.ResetTypoTolerance(context.Background())
+			require.NoError(t, err)
+			testWaitForIndexTask(t, i, task)
 
 			gotTask, err := i.UpdateTypoTolerance(context.Background(), &tt.args.request)
 			require.NoError(t, err)
@@ -3889,7 +3894,12 @@ func TestIndex_UpdateFaceting(t *testing.T) {
 			wantTask: &meilisearch.TaskInfo{
 				TaskUID: 1,
 			},
-			wantResp: &defaultFaceting,
+			wantResp: &meilisearch.Faceting{
+				MaxValuesPerFacet: 200,
+				SortFacetValuesBy: map[string]meilisearch.SortFacetType{
+					"*": meilisearch.SortFacetTypeAlpha,
+				},
+			},
 		},
 		{
 			name: "TestIndexUpdateFacetingWithCustomClient",
@@ -3906,7 +3916,12 @@ func TestIndex_UpdateFaceting(t *testing.T) {
 			wantTask: &meilisearch.TaskInfo{
 				TaskUID: 1,
 			},
-			wantResp: &defaultFaceting,
+			wantResp: &meilisearch.Faceting{
+				MaxValuesPerFacet: 200,
+				SortFacetValuesBy: map[string]meilisearch.SortFacetType{
+					"*": meilisearch.SortFacetTypeAlpha,
+				},
+			},
 		},
 		{
 			name: "TestIndexGetStartedFaceting",
@@ -3946,6 +3961,7 @@ func TestIndex_UpdateFaceting(t *testing.T) {
 				TaskUID: 1,
 			},
 			wantResp: &meilisearch.Faceting{
+				MaxValuesPerFacet: 100,
 				SortFacetValuesBy: map[string]meilisearch.SortFacetType{
 					"*":        meilisearch.SortFacetTypeAlpha,
 					"indexUID": meilisearch.SortFacetTypeCount,
@@ -3967,6 +3983,7 @@ func TestIndex_UpdateFaceting(t *testing.T) {
 				TaskUID: 1,
 			},
 			wantResp: &meilisearch.Faceting{
+				MaxValuesPerFacet: 100,
 				SortFacetValuesBy: map[string]meilisearch.SortFacetType{
 					"*": meilisearch.SortFacetTypeCount,
 				},
@@ -4011,6 +4028,7 @@ func TestIndex_UpdateFaceting(t *testing.T) {
 				TaskUID: 1,
 			},
 			wantResp: &meilisearch.Faceting{
+				MaxValuesPerFacet: 100,
 				SortFacetValuesBy: map[string]meilisearch.SortFacetType{
 					"*": meilisearch.SortFacetTypeSampledCount,
 				},
@@ -4031,7 +4049,7 @@ func TestIndex_UpdateFaceting(t *testing.T) {
 
 			gotResp, err := i.GetFaceting(context.Background())
 			require.NoError(t, err)
-			require.Equal(t, &tt.args.request, gotResp)
+			require.Equal(t, tt.wantResp, gotResp)
 		})
 	}
 }
@@ -5268,4 +5286,63 @@ func stringPtr(s string) *string {
 
 func boolPtr(b bool) *bool {
 	return &b
+}
+
+func TestIndex_PartialSettingsUpdates(t *testing.T) {
+	sv := setup(t, "")
+	t.Cleanup(cleanup(sv))
+	ctx := context.Background()
+
+	indexUID := "indexUID"
+	_, err := setUpEmptyIndex(sv, &meilisearch.IndexConfig{Uid: indexUID})
+	require.NoError(t, err)
+	i := sv.Index(indexUID)
+
+	t.Run("typo tolerance", func(t *testing.T) {
+		task, err := i.UpdateTypoTolerance(ctx, &meilisearch.TypoTolerance{DisableOnWords: []string{"shrek"}})
+		require.NoError(t, err)
+		testWaitForIndexTask(t, i, task)
+
+		got, err := i.GetTypoTolerance(ctx)
+		require.NoError(t, err)
+		want := defaultTypoTolerance
+		want.DisableOnWords = []string{"shrek"}
+		require.Equal(t, &want, got)
+	})
+
+	t.Run("faceting", func(t *testing.T) {
+		task, err := i.UpdateFaceting(ctx, &meilisearch.Faceting{
+			SortFacetValuesBy: map[string]meilisearch.SortFacetType{"*": meilisearch.SortFacetTypeCount},
+		})
+		require.NoError(t, err)
+		testWaitForIndexTask(t, i, task)
+
+		task, err = i.UpdateFaceting(ctx, &meilisearch.Faceting{MaxValuesPerFacet: 2})
+		require.NoError(t, err)
+		testWaitForIndexTask(t, i, task)
+
+		got, err := i.GetFaceting(ctx)
+		require.NoError(t, err)
+		require.Equal(t, &meilisearch.Faceting{
+			MaxValuesPerFacet: 2,
+			SortFacetValuesBy: map[string]meilisearch.SortFacetType{"*": meilisearch.SortFacetTypeCount},
+		}, got)
+	})
+
+	t.Run("embedder without source", func(t *testing.T) {
+		task, err := i.UpdateEmbedders(ctx, map[string]meilisearch.Embedder{
+			"default": {Source: meilisearch.UserProvidedEmbedderSource, Dimensions: 3},
+		})
+		require.NoError(t, err)
+		testWaitForIndexTask(t, i, task)
+
+		task, err = i.UpdateEmbedders(ctx, map[string]meilisearch.Embedder{"default": {BinaryQuantized: true}})
+		require.NoError(t, err)
+		testWaitForIndexTask(t, i, task)
+
+		got, err := i.GetEmbedders(ctx)
+		require.NoError(t, err)
+		require.Equal(t, meilisearch.UserProvidedEmbedderSource, got["default"].Source)
+		require.True(t, got["default"].BinaryQuantized)
+	})
 }

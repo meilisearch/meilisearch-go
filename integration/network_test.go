@@ -83,8 +83,8 @@ func Test_UpdateNetwork(t *testing.T) {
 				Remotes: map[string]meilisearch.Remote{
 					"ms-00": {
 						URL:          getDefaultHost(),
-						SearchAPIKey: masterKey,
-						WriteAPIKey:  masterKey,
+						SearchAPIKey: "XXX...",
+						WriteAPIKey:  "XXX...",
 						Status:       meilisearch.RemoteStatusAvailable,
 					},
 				},
@@ -126,7 +126,7 @@ func Test_UpdateNetwork(t *testing.T) {
 				Remotes: map[string]meilisearch.Remote{
 					"ms-00": {
 						URL:          "https://updated.com",
-						SearchAPIKey: "UPDATED_API_KEY",
+						SearchAPIKey: "UPXXXX...",
 						WriteAPIKey:  "",
 						Status:       meilisearch.RemoteStatusAvailable,
 					},
@@ -147,8 +147,8 @@ func Test_UpdateNetwork(t *testing.T) {
 				Remotes: map[string]meilisearch.Remote{
 					"ms-00": {
 						URL:          getDefaultHost(),
-						SearchAPIKey: masterKey,
-						WriteAPIKey:  masterKey,
+						SearchAPIKey: "XXX...",
+						WriteAPIKey:  "XXX...",
 						Status:       meilisearch.RemoteStatusAvailable,
 					},
 				},

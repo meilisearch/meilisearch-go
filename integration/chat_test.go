@@ -244,6 +244,37 @@ func Test_UpdateChatWorkspaceSettings(t *testing.T) {
 	}
 }
 
+func Test_UpdateChatWorkspaceSettingsPartial(t *testing.T) {
+	sv := setup(t, "")
+	t.Cleanup(cleanupChat(sv))
+
+	_, err := sv.ExperimentalFeatures().SetChatCompletions(true).Update(context.Background())
+	require.NoError(t, err)
+
+	chat := sv.ChatManager()
+	_, err = chat.UpdateChatWorkspace(context.Background(), "test-workspace", &meilisearch.ChatWorkspaceSettings{
+		Source: meilisearch.OpenaiChatSource,
+		ApiKey: "test-api-key",
+		Prompts: &meilisearch.ChatWorkspaceSettingsPrompts{
+			System:            "system prompt",
+			SearchDescription: "search description",
+		},
+	})
+	require.NoError(t, err)
+
+	// Without a source and with only one prompt: the other settings must not change.
+	_, err = chat.UpdateChatWorkspace(context.Background(), "test-workspace", &meilisearch.ChatWorkspaceSettings{
+		Prompts: &meilisearch.ChatWorkspaceSettingsPrompts{System: "new system prompt"},
+	})
+	require.NoError(t, err)
+
+	got, err := chat.GetChatWorkspaceSettings(context.Background(), "test-workspace")
+	require.NoError(t, err)
+	assert.Equal(t, meilisearch.OpenaiChatSource, got.Source)
+	assert.Equal(t, "new system prompt", got.Prompts.System)
+	assert.Equal(t, "search description", got.Prompts.SearchDescription)
+}
+
 func Test_ResetChatWorkspaceSettings(t *testing.T) {
 	sv := setup(t, "")
 

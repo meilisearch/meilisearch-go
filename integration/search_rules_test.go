@@ -90,6 +90,18 @@ func Test_ListSearchRule(t *testing.T) {
 		}
 	})
 
+	t.Run("list all rules with empty params", func(t *testing.T) {
+		results, err := sv.ListSearchRules(context.Background(), &meilisearch.SearchRulesParams{})
+		require.NoError(t, err)
+		assert.Len(t, results.Results, len(uids))
+	})
+
+	t.Run("list all rules with nil params", func(t *testing.T) {
+		results, err := sv.ListSearchRules(context.Background(), nil)
+		require.NoError(t, err)
+		assert.Len(t, results.Results, len(uids))
+	})
+
 	t.Run("list rules with filter", func(t *testing.T) {
 		results, err := sv.ListSearchRules(context.Background(), &meilisearch.SearchRulesParams{
 			Offset: 0,

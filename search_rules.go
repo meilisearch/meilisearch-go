@@ -2,15 +2,15 @@ package meilisearch
 
 import (
 	"context"
-	"fmt"
 	"net/http"
+	"net/url"
 )
 
 func (m *meilisearch) UpdateSearchRule(ctx context.Context, uid string, params *SearchRulesRequest) (*Task, error) {
 	resp := new(Task)
 
 	req := &internalRequest{
-		endpoint:            fmt.Sprintf("/dynamic-search-rules/%s", uid),
+		endpoint:            "/dynamic-search-rules/" + url.PathEscape(uid),
 		method:              http.MethodPatch,
 		contentType:         contentTypeJSON,
 		withRequest:         params,
@@ -27,6 +27,9 @@ func (m *meilisearch) UpdateSearchRule(ctx context.Context, uid string, params *
 }
 
 func (m *meilisearch) ListSearchRules(ctx context.Context, params *SearchRulesParams) (*SearchRulesResults, error) {
+	if params == nil {
+		params = &SearchRulesParams{}
+	}
 	resp := new(SearchRulesResults)
 
 	req := &internalRequest{
@@ -50,7 +53,7 @@ func (m *meilisearch) GetSearchRule(ctx context.Context, uid string) (*SearchRul
 	resp := new(SearchRule)
 
 	req := &internalRequest{
-		endpoint:            fmt.Sprintf("/dynamic-search-rules/%s", uid),
+		endpoint:            "/dynamic-search-rules/" + url.PathEscape(uid),
 		method:              http.MethodGet,
 		withRequest:         nil,
 		withResponse:        resp,
@@ -68,7 +71,7 @@ func (m *meilisearch) GetSearchRule(ctx context.Context, uid string) (*SearchRul
 func (m *meilisearch) DeleteSearchRule(ctx context.Context, uid *string) (*Task, error) {
 	endpoint := "/dynamic-search-rules"
 	if uid != nil {
-		endpoint += fmt.Sprintf("/%s", *uid)
+		endpoint += "/" + url.PathEscape(*uid)
 	}
 	response := new(Task)
 	req := &internalRequest{
